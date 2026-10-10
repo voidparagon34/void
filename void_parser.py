@@ -129,10 +129,7 @@ def parse_statement():
 
     if token == KEYWORDS["watch"]:
         return parse_watch_block()
-
-    if token == KEYWORDS["case"]:
-        parse_error("'case' is reserved for a future version of Void and cannot be used yet")
-
+    
     value = parse_expression()
     end_of_statement()
     return value
@@ -229,8 +226,6 @@ def parse_case(rule_indent):
         pattern_type = "on"
         pos += 1
         pattern = parse_event_name()
-    elif token == KEYWORDS["case"]:
-        parse_error("'case' is reserved for a future version of Void and cannot be used yet")
     else:
         parse_error(f"Expected 'is' or 'on' at the start of a rule, found {describe(token)}")
 
