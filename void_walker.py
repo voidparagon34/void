@@ -1,0 +1,292 @@
+import os
+import sys
+sys.path.insert(0, os.getcwd())
+from void_lexer import void_error, run_lexer
+from void_parser import parse
+
+#===== Void walker =====
+memory = {}
+subscriptions = {}
+waiting_names = []
+running_reactions = False
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def type_name(value):
+    if isinstance(value, bool):
+        return "true/false"
+    if is_number(value):
+        return "number"
+    return "text"
+
+
+def show(value):
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
+def evaluate_math(node):
+    op = node["operator"]
+    left = evaluate(node["left"])
+    right = evaluate(node["right"])
+    both = f"{type_name(left)} and {type_name(right)}"
+
+    if op == "==":
+        return type_name(left) == type_name(right) and left == right
+    if op == "!=":
+        return not (type_name(left) == type_name(right) and left == right)
+
+    if op == "+":
+        if is_number(left) and is_number(right):
+            return left + right
+        if isinstance(left, str) and isinstance(right, str):
+            return left + right
+        void_error(f"Cannot use '+' on {both}")
+
+    if op in ("<", ">", "<=", ">="):
+        numbers = is_number(left) and is_number(right)
+        texts = isinstance(left, str) and isinstance(right, str)
+        if not (numbers or texts):
+            void_error(f"Cannot compare {both} with '{op}'")
+        if op == "<":  return left < right
+        if op == ">":  return left > right
+        if op == "<=": return left <= right
+        return left >= right
+
+    # - * / %
+    if not (is_number(left) and is_number(right)):
+        void_error(f"Cannot use '{op}' on {both}")
+    if op == "-": return left - right
+    if op == "*": return left * right
+    if op == "/":
+        if right == 0:
+            void_error("Division by zero is not allowed in Void.")
+        return left / right
+    if op == "%":
+        if right == 0:
+            void_error("Modulo by zero is not allowed in Void.")
+        return left % right
+    void_error(f"Unknown operator '{op}'")
+
+
+def evaluate(node):
+    kind = node["type"]
+
+    if kind == "NUMBER":
+        return int(node["Value"])
+    if kind == "BOOL":
+        return node["Value"]
+    if kind == "NAME":
+        name = node["Value"]
+        if name not in memory:
+            void_error(f"Undefined variable '{name}' found.")
+        return memory[name]
+    if kind == "TemplateNode":
+        output = ""
+        for part in node["parts"]:
+            if isinstance(part, dict):
+                output += show(evaluate(part))
+            else:
+                output += part
+        return output
+    if kind == "MathNode":
+        return evaluate_math(node)
+    if kind == "NegNode":
+        value = evaluate(node["operand"])
+        if not is_number(value):
+            void_error(f"Cannot use '-' on {type_name(value)}")
+        return -value
+    if kind == "NotNode":
+        value = evaluate(node["operand"])
+        if not isinstance(value, bool):
+            void_error(f"'not' needs a true/false value, got {type_name(value)}")
+        return not value
+    if kind == "LogicNode":
+        op = node["operator"]
+        left = evaluate(node["left"])
+        if not isinstance(left, bool):
+            void_error(f"'{op}' needs true/false values, got {type_name(left)}")
+        if op == "and" and left is False:
+            return False
+        if op == "or" and left is True:
+            return True
+        right = evaluate(node["right"])
+        if not isinstance(right, bool):
+            void_error(f"'{op}' needs true/false values, got {type_name(right)}")
+        return right
+
+    if kind == "CastNode":
+        value = evaluate(node["value"])
+        target = node["target"]
+        if target == "text":
+            return show(value)
+        if target == "num" and is_number(value):
+            return value
+        if target == "num" and isinstance(value, str):
+            sval = value.strip()
+            negative = False
+            if sval.startswith("-"):
+                negative = True
+                sval = sval[1:]
+            if sval.isdigit() and sval.isascii():
+                val = int(sval)
+                if negative:
+                    val = -val
+            else:
+                void_error(f"Expected number, found {value}")
+            return val
+        else:
+            void_error(f"Can't convert {type_name(value)} to {target}")
+
+    void_error(f"Internal error: unknown node type '{kind}'")
+
+
+def check_watch_block(node):
+    for case in node["cases"]:
+        if node["target"] == "input":
+            if case["pattern_type"] != "on":
+                void_error("'watch input' only supports 'on' rules, like: on.line -> ...", case["line"])
+            if case["pattern"] != "line":
+                void_error(f"Unknown input event '{case['pattern']}'. 'watch input' supports: on.line", case["line"])
+        elif case["pattern_type"] == "on":
+            void_error(f"'on' rules only work inside 'watch input' for now, not 'watch {node['target']}'", case["line"])
+
+
+def register_watch_block(node):
+    target = node["target"]
+    if target not in subscriptions:
+        subscriptions[target] = []
+    subscriptions[target].append(node)
+
+
+def guard_passes(case):
+    if case["guard"] is None:
+        return True
+    result = evaluate(case["guard"])
+    if not isinstance(result, bool):
+        void_error(f"A 'where' condition must be true or false, but this gave {type_name(result)}", case["line"])
+    return result
+
+
+def run_action(action):
+    if action["type"] == "EchoStatement":
+        print(show(evaluate(action["value"])))
+    elif action["type"] == "AssignStatement":
+        update_memory(action["name"], evaluate(action["value"]))
+    else:
+        void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
+
+
+def run_watch_cases(watch_block, current_val):
+    # First matching rule wins. The guard is only checked once the pattern matched.
+    shown = show(current_val)
+    for case in watch_block["cases"]:
+        if case["pattern_type"] != "is" or case["pattern"] != shown:
+            continue
+        if not guard_passes(case):
+            continue
+        for action in case["actions"]:
+            run_action(action)
+        break
+
+
+def trigger_reactions(target_name):
+    for watch_block in subscriptions.get(target_name, []):
+        run_watch_cases(watch_block, memory.get(target_name, ""))
+
+
+def drain_queue():
+    global running_reactions
+    counter = 0
+    while waiting_names != []:
+        counter += 1
+        trigger_reactions(waiting_names[0])
+        del(waiting_names[0])
+        if counter > 1000:
+            void_error("Reaction loop limit exceeded!")
+    running_reactions = False
+
+
+def update_memory(name, value):
+    global running_reactions
+    memory[name] = value
+    if running_reactions:
+        waiting_names.append(name)
+        return
+
+    else:
+        running_reactions = True
+        trigger_reactions(name)
+        drain_queue()
+
+
+def start_reactive_loop():
+    global running_reactions
+    # Only enter reactive mode if the program contains a 'watch input'
+    if "input" not in subscriptions:
+        return
+
+    print("Void reactive engine online. Type something and press Enter (empty line to quit)...")
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+        except KeyboardInterrupt:
+            print("\nShutting down Void.")
+            break
+        if line == "":
+            break
+
+        update_memory("line", line)
+        running_reactions = True
+        for watch_block in subscriptions["input"]:
+            for case in watch_block["cases"]:
+                if case["pattern_type"] == "on" and case["pattern"] == "line" and guard_passes(case):
+                    for action in case["actions"]:
+                        run_action(action)
+                    break
+        drain_queue()
+
+
+def run(tree):
+    global running_reactions
+    for node in tree:
+        kind = node["type"]
+        if kind == "WatchBlock":
+            check_watch_block(node)
+            register_watch_block(node)
+            # React right away if the watched variable already has a value
+            if node["target"] != "input" and node["target"] in memory:
+                running_reactions = True
+                run_watch_cases(node, memory[node["target"]])
+                drain_queue()
+        elif kind == "AssignStatement":
+            update_memory(node["name"], evaluate(node["value"]))
+        elif kind == "EchoStatement":
+            print(show(evaluate(node["value"])))
+        else:
+            evaluate(node)
+    start_reactive_loop()
+
+
+#===== Void main =====
+def main():
+    path = sys.argv[1] if len(sys.argv) > 1 else "test.vd"
+    try:
+        with open(path, "r", encoding="utf-8") as source_file:
+            source = source_file.read()
+    except FileNotFoundError:
+        void_error(f"Cannot find the file '{path}'")
+
+    token_list = run_lexer(source)
+    syntax_tree = parse(token_list)
+    run(syntax_tree)
+
+
+if __name__ == "__main__":
+    main()

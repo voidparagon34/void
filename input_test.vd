@@ -1,0 +1,6 @@
+echo "Type hi, or anything else. Empty line quits."
+
+watch input:
+    on.line where line == "hi" -> echo "Hello there!"
+    on.line where line != "hi" and line != "bye" -> echo "You typed: #(line)"
+    on.line -> echo "Goodbye!"
