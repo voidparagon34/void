@@ -144,23 +144,32 @@ def evaluate(node):
 
     void_error(f"Internal error: unknown node type '{kind}'")
 
+def check_rule(node, case, in_state=False):
+    if node["target"] == "input":
+        if case["pattern_type"] != "on":
+            void_error("'watch input' only supports 'on' rules, like: on.line -> ...", case["line"])
+        if case["pattern"] != "line":
+            void_error(f"Unknown input event '{case['pattern']}'. 'watch input' supports: on.line", case["line"])
+    elif case["pattern_type"] == "on":
+        void_error(f"'on' rules only work inside 'watch input' for now, not 'watch {node['target']}'", case["line"])
+    
 
+def check_go(node, case):
+    for action in case["actions"]:
+        if action["type"] == "GoStatement":
+            if node["states"] == []:
+                void_error("'go' statements can only be used inside a watch block with states", case["line"])
+            if action["target"] not in [state["name"] for state in node["states"]]:
+                void_error(f"Unknown state '{action['target']}' in 'go' statement", case["line"])
+    
 def check_watch_block(node):
-    for case in all_cases(node):
-        for action in case["actions"]:
-            if action["type"] == "GoStatement":
-                if node["states"] == []:
-                    void_error("'go' statements can only be used inside a watch block with states", case["line"])
-                if action["target"] not in [state["name"] for state in node["states"]]:
-                    void_error(f"Unknown state '{action['target']}' in 'go' statement", case["line"])
-        if node["target"] == "input":
-            if case["pattern_type"] != "on":
-                void_error("'watch input' only supports 'on' rules, like: on.line -> ...", case["line"])
-            if case["pattern"] != "line":
-                void_error(f"Unknown input event '{case['pattern']}'. 'watch input' supports: on.line", case["line"])
-        elif case["pattern_type"] == "on":
-            void_error(f"'on' rules only work inside 'watch input' for now, not 'watch {node['target']}'", case["line"])
-
+    for case in node["cases"]:
+        check_go(node, case)
+        check_rule(node, case, in_state=False)
+    for state in node["states"]:
+        for case in state["cases"]:
+            check_go(node, case)
+            check_rule(node, case, in_state=True)
 
 def register_watch_block(node):
     target = node["target"]
