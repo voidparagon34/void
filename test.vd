@@ -1,6 +1,7 @@
 x = 1
 watch input:
     state first:
+        on.enter -> echo 3
         on.line -> 
             echo "A #(line)"
             go second

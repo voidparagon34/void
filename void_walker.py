@@ -144,7 +144,11 @@ def evaluate(node):
 
     void_error(f"Internal error: unknown node type '{kind}'")
 
-def check_rule(node, case, in_state=False):
+def check_rule(node, case, in_state):
+    if case["pattern_type"] == "on" and case["pattern"] == "enter":
+        if not in_state:
+            void_error("'on.enter' rules can only be used inside a state", case["line"])
+        return
     if node["target"] == "input":
         if case["pattern_type"] != "on":
             void_error("'watch input' only supports 'on' rules, like: on.line -> ...", case["line"])
