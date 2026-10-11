@@ -160,11 +160,21 @@ def parse_watch_block():
     indent = int(peek()[8:-1])
 
     cases = []
+    states = []
     while True:
         if int(peek()[8:-1]) != indent:
             parse_error("Inconsistent indentation inside the watch block")
         pos += 1
-        cases.append(parse_case(indent))
+        if peek() == KEYWORDS["state"]:
+            if cases != []:
+                parse_error("A watch block can either hold plain rules or state blocks, but not both")
+            if get_value(peek(1)) in [state["name"] for state in states]:
+                parse_error(f"State name '{get_value(peek(1))}' is already defined in this watch block")
+            states.append(parse_state(indent))
+        else:
+            if states != []:
+                parse_error("A watch block can either hold plain rules or state blocks, but not both")
+            cases.append(parse_case(indent))
 
         # skip blank lines, then continue only if another indented rule follows
         j = pos
@@ -174,7 +184,7 @@ def parse_watch_block():
         if not peek().startswith("[INDENT"):
             break
 
-    return {"type": "WatchBlock", "target": target, "cases": cases, "line": line}
+    return {"type": "WatchBlock", "target": target, "cases": cases, "states": states, "line": line}
 
 
 def parse_pattern():
@@ -212,11 +222,48 @@ def parse_action():
         return parse_statement()
     parse_error(f"Only 'echo' and assignment can follow '->' for now, found {describe(peek())}")
 
-
-def parse_case(rule_indent):
+def parse_state(block_indent):
     global pos
     line = current_line()
-    token = peek()
+    cases = []
+    pos += 1
+    if not peek().startswith("[NAME "):
+        parse_error(f"Expected a name after 'state', found {describe(peek())}")
+    name = get_value(peek())
+    pos += 1
+    if peek() != "[SYMBOL :]":
+        parse_error(f"Expected ':' after 'state {name}', found {describe(peek())}")
+    pos += 1
+    if peek() != "[LINE_BREAK]":
+        parse_error(f"Expected a line break after 'state {name}:', found {describe(peek())}")
+    while peek() == "[LINE_BREAK]":
+        pos += 1
+    if not peek().startswith("[INDENT"):
+        parse_error(f"Expected indented rules under 'state {name}:'")
+    indent = int(peek()[8:-1])
+    if indent <= block_indent:
+        parse_error(f"Expected indented rules under 'state {name}:'")
+    while True:
+        if int(peek()[8:-1]) != indent:
+            parse_error("Inconsistent indentation inside the state block")
+        pos += 1
+        cases.append(parse_case(indent))
+        j = pos
+        while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
+            j += 1
+        if j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) == indent:
+            pos = j
+        elif j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) > indent:
+            pos = j
+            parse_error("Inconsistent indentation inside the state block")
+        else:
+            break
+    return {"type": "State", "name": name, "cases": cases, "line": line}
+
+    def parse_case(rule_indent):
+        global pos
+        line = current_line()
+        token = peek()
 
     if token == KEYWORDS["is"]:
         pattern_type = "is"

@@ -12,7 +12,8 @@ def void_error(message, line=None):
 KEYWORDS = {
     "echo": "[KEYWORD echo]",
     "watch": "[KEYWORD watch]",
-    "case": "[KEYWORD case]",
+    "state": "[KEYWORD state]",
+    "go": "[KEYWORD go]",
     "on": "[KEYWORD on]",
     "is": "[KEYWORD is]",
     "where": "[KEYWORD where]",
