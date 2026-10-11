@@ -1,8 +1,8 @@
-name = "Void"
-echo "Hello, #(name)!"
-age = 17
-
-watch name:
-    state first: 
-        is "Void" where age < 18  -> echo "#(name) is a minor"
-        is "Void" where age>= 18 -> echo "#(name) is an adult"
+x = ""
+watch input:
+    state x:
+        on.line -> x = line
+        
+watch x:
+    is "Hi" -> echo x
+    

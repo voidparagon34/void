@@ -260,10 +260,10 @@ def parse_state(block_indent):
             break
     return {"type": "State", "name": name, "cases": cases, "line": line}
 
-    def parse_case(rule_indent):
-        global pos
-        line = current_line()
-        token = peek()
+def parse_case(rule_indent):
+    global pos
+    line = current_line()
+    token = peek()
 
     if token == KEYWORDS["is"]:
         pattern_type = "is"

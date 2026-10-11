@@ -146,7 +146,7 @@ def evaluate(node):
 
 
 def check_watch_block(node):
-    for case in node["cases"]:
+    for case in all_cases(node):
         if node["target"] == "input":
             if case["pattern_type"] != "on":
                 void_error("'watch input' only supports 'on' rules, like: on.line -> ...", case["line"])
@@ -161,7 +161,9 @@ def register_watch_block(node):
     if target not in subscriptions:
         subscriptions[target] = []
     subscriptions[target].append(node)
-
+    if node["states"] != []:
+        node["states"][0]["active"] = True
+    
 
 def guard_passes(case):
     if case["guard"] is None:
@@ -184,7 +186,7 @@ def run_action(action):
 def run_watch_cases(watch_block, current_val):
     # First matching rule wins. The guard is only checked once the pattern matched.
     shown = show(current_val)
-    for case in watch_block["cases"]:
+    for case in active_cases(watch_block):
         if case["pattern_type"] != "is" or case["pattern"] != shown:
             continue
         if not guard_passes(case):
@@ -193,7 +195,21 @@ def run_watch_cases(watch_block, current_val):
             run_action(action)
         break
 
+def all_cases(watch_block):
+    # Returns a list of all cases in the watch block, including those inside states
+    cases = watch_block["cases"][:]
+    for state in watch_block["states"]:
+        cases.extend(state["cases"])
+    return cases
 
+def active_cases(watch_block):
+    # Returns a list of all cases in the watch block that are currently active, including those inside states
+    cases = watch_block["cases"][:]
+    for state in watch_block["states"]:
+        if state.get("active", False):
+            cases.extend(state["cases"])
+    return cases
+    
 def trigger_reactions(target_name):
     for watch_block in subscriptions.get(target_name, []):
         run_watch_cases(watch_block, memory.get(target_name, ""))
@@ -245,7 +261,7 @@ def start_reactive_loop():
         update_memory("line", line)
         running_reactions = True
         for watch_block in subscriptions["input"]:
-            for case in watch_block["cases"]:
+            for case in active_cases(watch_block):
                 if case["pattern_type"] == "on" and case["pattern"] == "line" and guard_passes(case):
                     for action in case["actions"]:
                         run_action(action)
