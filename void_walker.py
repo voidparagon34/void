@@ -211,6 +211,14 @@ def run_action(action, watch_block):
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
 
+def enter_state(watch_block, state):
+    for case in state["cases"]:
+        if case["pattern_type"] == "on" and case["pattern"] == "enter":
+            if not guard_passes(case):
+                continue
+            for action in case["actions"]:
+                run_action(action, watch_block)
+            break
 
 def run_watch_cases(watch_block, current_val):
     # First matching rule wins. The guard is only checked once the pattern matched.
@@ -305,7 +313,12 @@ def run(tree):
         if kind == "WatchBlock":
             check_watch_block(node)
             register_watch_block(node)
-            # React right away if the watched variable already has a value
+            #enter the first state
+            if node["states"] != []:
+                running_reactions = True
+                enter_state(node, node["states"][0])
+                drain_queue()
+                # React right away if the watched variable already has a value
             if node["target"] != "input" and node["target"] in memory:
                 running_reactions = True
                 run_watch_cases(node, memory[node["target"]])
