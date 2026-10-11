@@ -147,6 +147,12 @@ def evaluate(node):
 
 def check_watch_block(node):
     for case in all_cases(node):
+        for action in case["actions"]:
+            if action["type"] == "GoStatement":
+                if node["states"] == []:
+                    void_error("'go' statements can only be used inside a watch block with states", case["line"])
+                if action["target"] not in [state["name"] for state in node["states"]]:
+                    void_error(f"Unknown state '{action['target']}' in 'go' statement", case["line"])
         if node["target"] == "input":
             if case["pattern_type"] != "on":
                 void_error("'watch input' only supports 'on' rules, like: on.line -> ...", case["line"])
@@ -173,12 +179,22 @@ def guard_passes(case):
         void_error(f"A 'where' condition must be true or false, but this gave {type_name(result)}", case["line"])
     return result
 
+def switch_state(watch_block, name):
+    for state in watch_block["states"]:
+        if state["name"] == name:
+            state["active"] = True
+        elif state["name"] != name:
+            state["active"] = False
+        else:
+            void_error(f"Unknown state '{name}' in 'go' statement", state["line"])
 
-def run_action(action):
+def run_action(action, watch_block):
     if action["type"] == "EchoStatement":
         print(show(evaluate(action["value"])))
     elif action["type"] == "AssignStatement":
         update_memory(action["name"], evaluate(action["value"]))
+    elif action["type"] == "GoStatement":
+        switch_state(watch_block, action["target"])
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
 
@@ -192,7 +208,7 @@ def run_watch_cases(watch_block, current_val):
         if not guard_passes(case):
             continue
         for action in case["actions"]:
-            run_action(action)
+            run_action(action, watch_block)
         break
 
 def all_cases(watch_block):
@@ -264,7 +280,7 @@ def start_reactive_loop():
             for case in active_cases(watch_block):
                 if case["pattern_type"] == "on" and case["pattern"] == "line" and guard_passes(case):
                     for action in case["actions"]:
-                        run_action(action)
+                        run_action(action, watch_block)
                     break
         drain_queue()
 

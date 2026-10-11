@@ -1,8 +1,10 @@
-x = ""
+x = 1
 watch input:
-    state x:
-        on.line -> x = line
-        
-watch x:
-    is "Hi" -> echo x
-    
+    state first:
+        on.line -> 
+            echo "A #(line)"
+            go second
+    state second:
+        on.line -> 
+            echo "B #(line)"
+            go first

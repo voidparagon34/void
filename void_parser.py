@@ -1,3 +1,5 @@
+import token
+
 from void_lexer import KEYWORDS, run_lexer, void_error
 
 #===== Void Parser =====
@@ -218,9 +220,18 @@ def parse_event_name():
 
 
 def parse_action():
+    global pos
+    if peek() == KEYWORDS["go"]:
+        pos += 1
+        if not peek().startswith("[NAME "):
+            parse_error(f"Expected a state name after 'go', found {describe(peek())}")
+        name = get_value(peek())
+        pos += 1
+        end_of_statement()
+        return {"type": "GoStatement", "target": name}
     if peek() == KEYWORDS["echo"] or (peek().startswith("[NAME ") and peek(1) == "[SYMBOL =]"):
         return parse_statement()
-    parse_error(f"Only 'echo' and assignment can follow '->' for now, found {describe(peek())}")
+    parse_error(f"Only 'echo', 'go' and assignment can follow '->' for now, found {describe(peek())}")
 
 def parse_state(block_indent):
     global pos
