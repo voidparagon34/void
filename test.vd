@@ -1,11 +1,13 @@
 x = 1
 watch input:
     state first:
-        on.enter -> echo "Ready!"
+        on.enter -> echo "second!"
         on.line -> 
             echo "A #(line)"
             go second
+
     state second:
+        on.enter -> echo "first!"
         on.line -> 
             echo "B #(line)"
             go first

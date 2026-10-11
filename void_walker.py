@@ -8,6 +8,7 @@ from void_parser import parse
 memory = {}
 subscriptions = {}
 waiting_names = []
+pending_enters = []
 running_reactions = False
 
 
@@ -196,10 +197,9 @@ def switch_state(watch_block, name):
     for state in watch_block["states"]:
         if state["name"] == name:
             state["active"] = True
-        elif state["name"] != name:
-            state["active"] = False
+            pending_enters.append((watch_block, state))
         else:
-            void_error(f"Unknown state '{name}' in 'go' statement", state["line"])
+            state["active"] = False
 
 def run_action(action, watch_block):
     if action["type"] == "EchoStatement":
@@ -255,10 +255,14 @@ def trigger_reactions(target_name):
 def drain_queue():
     global running_reactions
     counter = 0
-    while waiting_names != []:
+    while waiting_names != [] or pending_enters != []:
         counter += 1
-        trigger_reactions(waiting_names[0])
-        del(waiting_names[0])
+        if waiting_names != []:
+            trigger_reactions(waiting_names[0])
+            del(waiting_names[0])
+        elif pending_enters != []:
+            ent = pending_enters.pop(0)
+            enter_state(ent[0], ent[1])
         if counter > 1000:
             void_error("Reaction loop limit exceeded!")
     running_reactions = False
