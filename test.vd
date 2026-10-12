@@ -1,13 +1,44 @@
-x = 1
+add = "+"
+sub = "-"
+mul = "*"
+div = "/"
+
 watch input:
     state first:
-        on.enter -> echo "second!"
-        on.line -> 
-            echo "A #(line)"
+        on.enter -> echo "Enter the first number!"
+        on.line ->
+            num1 = line as num
+            go op
+
+    state op:
+        on.enter -> echo "Enter the operator!"
+        on.line where line == add or line == sub or line == mul or line == div -> 
+            op = line
             go second
+        on.line -> 
+            echo "Error! You can only enter an operator!"
+            go op
 
     state second:
-        on.enter -> echo "first!"
-        on.line -> 
-            echo "B #(line)"
+        on.enter -> echo "Enter the second number!"
+        on.line ->
+            num2 = line as num
+            go result
+
+    state result:
+        on.enter where op == add -> 
+            echo num1 + num2
             go first
+        on.enter where op == sub -> 
+            echo num1 - num2
+            go first
+        on.enter where op == mul -> 
+            echo num1 * num2
+            go first
+        on.enter where op == div and num2 != 0 -> 
+            echo num1 / num2
+            go first
+        on.enter where op == div and num2 == 0 -> 
+            echo "ERROR! Division by zero is not allowed!"
+            go first
+        

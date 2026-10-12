@@ -287,7 +287,7 @@ def start_reactive_loop():
     if "input" not in subscriptions:
         return
 
-    print("Void reactive engine online. Type something and press Enter (empty line to quit)...")
+    #print("Void reactive engine online. Type something and press Enter (empty line to quit)...")
     while True:
         try:
             line = input()
