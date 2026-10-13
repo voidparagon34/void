@@ -29,7 +29,6 @@ def show(value):
         return "true" if value else "false"
     return str(value)
 
-
 def evaluate_math(node):
     op = node["operator"]
     left = evaluate(node["left"])
@@ -73,6 +72,20 @@ def evaluate_math(node):
         return left % right
     void_error(f"Unknown operator '{op}'")
 
+
+def text_to_number(text):
+    text = text.strip()
+    negative = False
+    if text.startswith("-"):
+        negative = True
+        text = text[1:]
+    if text.isdigit() and text.isascii():
+        val = int(text)
+        if negative:
+            val = -val
+        return val
+    else:
+        return None
 
 def evaluate(node):
     kind = node["type"]
@@ -128,20 +141,12 @@ def evaluate(node):
         if target == "num" and is_number(value):
             return value
         if target == "num" and isinstance(value, str):
-            sval = value.strip()
-            negative = False
-            if sval.startswith("-"):
-                negative = True
-                sval = sval[1:]
-            if sval.isdigit() and sval.isascii():
-                val = int(sval)
-                if negative:
-                    val = -val
-            else:
-                void_error(f"Expected number, found {value}")
-            return val
+            val = text_to_number(value)
+            if val is None:
+                void_error(f"Expected a number, but got '{value}'", node["line"])
         else:
-            void_error(f"Can't convert {type_name(value)} to {target}")
+            void_error(f"Can't convert '{value}' to a number", node["line"])
+            return val
 
     void_error(f"Internal error: unknown node type '{kind}'")
 
@@ -338,7 +343,7 @@ def run(tree):
 
 #===== Void main =====
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "test.vd"
+    path = sys.argv[1] if len(sys.argv) > 1 else "input_test.vd"
     try:
         with open(path, "r", encoding="utf-8") as source_file:
             source = source_file.read()

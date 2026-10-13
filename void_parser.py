@@ -444,12 +444,13 @@ def parse_unary():
 def parse_cast():
     global pos
     val = parse_factor()
+    line = current_line()
     while peek() == KEYWORDS["as"]:
         pos += 1
         if peek() == ("[NAME num]") or peek() == ("[NAME text]"):
             target = get_value(peek())
             pos += 1
-            val = {"type": "CastNode", "value": val, "target": target}
+            val = {"type": "CastNode", "value": val, "target": target, "line": line}
         else:
             parse_error(f"Expected 'num' or 'text' after 'as' but found {describe(peek())}")
     return val
