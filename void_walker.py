@@ -147,7 +147,17 @@ def evaluate(node):
         else:
             void_error(f"Can't convert '{show(value)}' to a number", node["line"])
             return val
-
+    if kind == "TypeTest":
+        value = evaluate(node["value"])
+        answer = False
+        if is_number(value):
+            answer = True
+        if isinstance(value, str):
+            answer = text_to_number(value) is not None
+        if node["negated"]:
+            return not answer
+        return answer
+        
     void_error(f"Internal error: unknown node type '{kind}'")
 
 def check_rule(node, case, in_state):

@@ -1,2 +1,1 @@
-watch input:
-    on.line where line is num -> echo "ok"
+echo "12" is num
