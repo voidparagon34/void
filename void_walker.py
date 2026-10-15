@@ -144,9 +144,10 @@ def evaluate(node):
             val = text_to_number(value)
             if val is None:
                 void_error(f"Expected a number, but got '{show(value)}'", node["line"])
+            return val
         else:
             void_error(f"Can't convert '{show(value)}' to a number", node["line"])
-            return val
+
     if kind == "TypeTest":
         value = evaluate(node["value"])
         answer = False
@@ -353,7 +354,7 @@ def run(tree):
 
 #===== Void main =====
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "input_test.vd"
+    path = sys.argv[1] if len(sys.argv) > 1 else "test.vd"
     try:
         with open(path, "r", encoding="utf-8") as source_file:
             source = source_file.read()
