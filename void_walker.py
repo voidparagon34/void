@@ -143,9 +143,9 @@ def evaluate(node):
         if target == "num" and isinstance(value, str):
             val = text_to_number(value)
             if val is None:
-                void_error(f"Expected a number, but got '{value}'", node["line"])
+                void_error(f"Expected a number, but got '{show(value)}'", node["line"])
         else:
-            void_error(f"Can't convert '{value}' to a number", node["line"])
+            void_error(f"Can't convert '{show(value)}' to a number", node["line"])
             return val
 
     void_error(f"Internal error: unknown node type '{kind}'")

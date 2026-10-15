@@ -1,1 +1,2 @@
-echo "abc" as num
+watch input:
+    on.line where line is num -> echo "ok"

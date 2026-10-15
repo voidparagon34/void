@@ -403,6 +403,17 @@ def parse_not():
 def parse_comparison():
     global pos
     left = parse_sum()
+    if peek() == KEYWORDS["is"]:
+        line = current_line()
+        pos += 1
+        negated = False
+        if peek() == KEYWORDS["not"]:
+            negated = True
+            pos += 1
+        if not peek() == "[NAME num]":
+            parse_error(f"Expected a type name after 'is', found {describe(peek())}")
+        pos += 1
+        return {"type": "TypeTest", "value": left, "target": "num", "negated": negated, "line": line}
     while peek() in COMPARISON_OPS:
         op = get_value(peek())
         pos += 1
