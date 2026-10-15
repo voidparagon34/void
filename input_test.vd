@@ -1,1 +1,3 @@
-echo "12" is num
+watch input:
+    on.line where line is num -> echo "number"
+    on.line -> echo "Not a number"
