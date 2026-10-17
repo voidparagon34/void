@@ -1,0 +1,49 @@
+add = "+"
+sub = "-"
+mul = "*"
+div = "/"
+
+watch input:
+    state first:
+        on.enter -> echo "Enter the first number!"
+        on.line where line is num ->
+            num1 = line as num
+            go op
+        on.line ->
+            echo "Please enter a whole number!"
+            go first
+
+    state op:
+        on.enter -> echo "Enter the operator!"
+        on.line where line == add or line == sub or line == mul or line == div -> 
+            op = line
+            go second
+        on.line -> 
+            echo "Error! You can only enter an operator!"
+            go op
+
+    state second:
+        on.enter -> echo "Enter the second number!"
+        on.line where line is num ->
+            num2 = line as num
+            go result
+        on.line ->
+            echo "Please enter a whole number!"
+            go second
+
+    state result:
+        on.enter where op == add -> 
+            echo "Answer is #(num1 + num2)"
+            go first
+        on.enter where op == sub -> 
+            echo "Answer is #(num1 - num2)"
+            go first
+        on.enter where op == mul -> 
+            echo "Answer is #(num1 * num2)"
+            go first
+        on.enter where op == div and num2 != 0 -> 
+            echo "Answer is #(num1 / num2)"
+            go first
+        on.enter where op == div and num2 == 0 -> 
+            echo "ERROR! Division by zero is not allowed!"
+            go first
