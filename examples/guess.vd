@@ -1,0 +1,7 @@
+secret = 7
+
+watch input:
+    state guess:
+        on.enter -> echo "Guess the correct number!"
+        on.line where line is num and line as num == secret -> echo "Correct! Way to go!"
+
