@@ -14,6 +14,7 @@ KEYWORDS = {
     "watch": "[KEYWORD watch]",
     "state": "[KEYWORD state]",
     "go": "[KEYWORD go]",
+    "stop": "[KEYWORD stop]",
     "on": "[KEYWORD on]",
     "is": "[KEYWORD is]",
     "where": "[KEYWORD where]",

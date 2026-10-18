@@ -229,9 +229,13 @@ def parse_action():
         pos += 1
         end_of_statement()
         return {"type": "GoStatement", "target": name}
+    if peek() == KEYWORDS["stop"]:
+        pos += 1
+        end_of_statement()
+        return {"type": "StopStatement"}
     if peek() == KEYWORDS["echo"] or (peek().startswith("[NAME ") and peek(1) == "[SYMBOL =]"):
         return parse_statement()
-    parse_error(f"Only 'echo', 'go' and assignment can follow '->' for now, found {describe(peek())}")
+    parse_error(f"Only 'echo', 'stop', 'go' and assignment can follow '->' for now, found {describe(peek())}")
 
 def parse_state(block_indent):
     global pos
