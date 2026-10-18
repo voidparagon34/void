@@ -3,5 +3,15 @@ secret = 7
 watch input:
     state guess:
         on.enter -> echo "Guess the correct number!"
-        on.line where line is num and line as num == secret -> echo "Correct! Way to go!"
+        on.line where line is num and line as num == secret ->
+            echo "Correct! Way to go!"
+            go again
+        on.line where line is num and line as num < secret -> echo "Too low! Try again!"
+        on.line where line is num and line as num > secret -> echo "Too high! Try again!"
+        on.line -> echo "Please enter a whole number!"
 
+    state again:
+        on.enter -> echo "Want to play again? Y/N"
+        on.line where line == "Y" or line == "y" -> go guess
+        on.line where line == "N" or line =="n" -> stop
+        on.line -> echo "Please enter Y or N!"

@@ -1,0 +1,10 @@
+secret = 7
+
+watch input:
+    state guess:
+        on.enter -> echo "Guess the correct number!"
+        on.line where line is num and line as num == secret -> echo "Correct! Way to go!"
+        on.line where line is num and line as num < secret -> echo "Too low! Try again!"
+        on.line where line is num and line as num > secret -> echo "Too high! Try again!"
+        on.line -> echo "Please enter a whole number!"
+
