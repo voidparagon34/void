@@ -7,4 +7,4 @@ color brightblue "\<(true|false)\>"
 
 color brightmagenta "\<(watch|on|is|where|state|as|and|or|not)\>"
 
-color green "".+""
+color green ""([^"\]|)*""
