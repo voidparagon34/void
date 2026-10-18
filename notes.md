@@ -7,6 +7,16 @@ Division prints 2.0 instead of 2
 calculator survives bad input
 "is num" works
 
+v0.7
+---
+included the stop action
+is num guard works
+built a simple guessing game. 
+
+v0.8 additions
+floating point digits/decimals
+functions
+
 FUNCTIONS FROM STATES?
 Coming back. A function call remembers where it was called from and returns there. go just leaves. This needs a call stack.
 Inputs. A function takes parameters. go carries nothing with it. Everything lives in global variables.
