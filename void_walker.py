@@ -239,6 +239,12 @@ def enter_state(watch_block, state):
             for action in case["actions"]:
                 run_action(action, watch_block)
             break
+def run_actions(actions, watch_block):
+    for action in actions:
+        if stop_requested:
+            break
+        else:
+            run_action(action, watch_block)
 
 def run_watch_cases(watch_block, current_val):
     # First matching rule wins. The guard is only checked once the pattern matched.
@@ -248,8 +254,7 @@ def run_watch_cases(watch_block, current_val):
             continue
         if not guard_passes(case):
             continue
-        for action in case["actions"]:
-            run_action(action, watch_block)
+        run_actions(case["actions"], watch_block)
         break
 
 def all_cases(watch_block):
@@ -326,8 +331,7 @@ def start_reactive_loop():
         for watch_block in subscriptions["input"]:
             for case in active_cases(watch_block):
                 if case["pattern_type"] == "on" and case["pattern"] == "line" and guard_passes(case):
-                    for action in case["actions"]:
-                        run_action(action, watch_block)
+                    run_actions(case["actions"], watch_block)
                     break
         drain_queue()
         if stop_requested:
