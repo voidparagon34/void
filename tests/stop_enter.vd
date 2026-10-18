@@ -1,0 +1,5 @@
+watch input:
+    state first:
+        on.enter ->
+            stop
+            echo "after"

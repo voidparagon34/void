@@ -236,8 +236,7 @@ def enter_state(watch_block, state):
         if case["pattern_type"] == "on" and case["pattern"] == "enter":
             if not guard_passes(case):
                 continue
-            for action in case["actions"]:
-                run_action(action, watch_block)
+            run_actions(case["actions"], watch_block)
             break
 def run_actions(actions, watch_block):
     for action in actions:
