@@ -10,6 +10,7 @@ subscriptions = {}
 waiting_names = []
 pending_enters = []
 running_reactions = False
+stop_requested = False
 
 
 def is_number(value):
@@ -218,12 +219,15 @@ def switch_state(watch_block, name):
             state["active"] = False
 
 def run_action(action, watch_block):
+    global stop_requested
     if action["type"] == "EchoStatement":
         print(show(evaluate(action["value"])))
     elif action["type"] == "AssignStatement":
         update_memory(action["name"], evaluate(action["value"]))
     elif action["type"] == "GoStatement":
         switch_state(watch_block, action["target"])
+    elif action["type"] == "StopStatement":
+        stop_requested = True
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
 
@@ -302,6 +306,8 @@ def start_reactive_loop():
     # Only enter reactive mode if the program contains a 'watch input'
     if "input" not in subscriptions:
         return
+    if stop_requested:
+        return
 
     #print("Void reactive engine online. Type something and press Enter (empty line to quit)...")
     while True:
@@ -324,6 +330,8 @@ def start_reactive_loop():
                         run_action(action, watch_block)
                     break
         drain_queue()
+        if stop_requested:
+            break
 
 
 def run(tree):
