@@ -1,0 +1,6 @@
+{
+  "scopeName": "source.void",
+  "patterns": [
+    { "match": "\\b(echo|input)\\b", "name": "support.function.void" }
+  ]
+}

@@ -17,6 +17,7 @@ v0.8 additions
 floating point digits/decimals
 functions
 
+
 FUNCTIONS FROM STATES?
 Coming back. A function call remembers where it was called from and returns there. go just leaves. This needs a call stack.
 Inputs. A function takes parameters. go carries nothing with it. Everything lives in global variables.

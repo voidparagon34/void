@@ -1,0 +1,19 @@
+{
+  "name": "void-lang",
+  "publisher": "void-dev",
+  "displayName": "Void",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.70.0" },
+  "contributes": {
+    "languages": [{
+      "id": "void",
+      "aliases": ["Void"],
+      "extensions": [".vd"]
+    }],
+    "grammars": [{
+      "language": "void",
+      "scopeName": "source.void",
+      "path": "./syntaxes/void.tmLanguage.json"
+    }]
+  }
+}
