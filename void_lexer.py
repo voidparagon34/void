@@ -75,6 +75,14 @@ def run_lexer(source_text, first_line=1):
             idx += 1
             continue
 
+        # 1.5. Comment Handling
+        two = source_text[idx:idx + 2]
+        if two == "//":
+            if in_string == False:
+                while idx < len(source_text) and source_text[idx] != "\n":
+                    idx += 1
+                continue
+
         # 2. Indentation Handling
         if start_of_line:
             if i == " ":

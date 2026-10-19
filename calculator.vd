@@ -1,3 +1,5 @@
+// This is a simple calculator
+
 add = "+"
 sub = "-"
 mul = "*"
@@ -6,6 +8,7 @@ div = "/"
 watch input:
     state first:
         on.enter -> echo "Enter the first number, or enter 'q' to quit!"
+        // the above rule fires at the start of the program
         on.line where line is num ->
             num1 = line as num
             go op
