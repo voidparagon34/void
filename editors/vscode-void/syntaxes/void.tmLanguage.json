@@ -6,6 +6,6 @@
     { "match": "\\b(true|false)\\b", "name": "constant.language.void" },
     { "match": "\\b(watch|on|is|where|state|as|and|or|not)\\b", "name": "keyword.other.void" },
     { "match": "\"[^\"]*\"", "name": "string.quoted.double.void" },
-    { "match": "(?:->|==|!=|<=|>=|\\+=|-=\\*=|/=|&&|\\|\\||<|>|-|\\*|/|\\+|\\=)", "name": "keyword.operator.void" }
+    { "match": "(?:->|==|!=|<=|>=|\\%|\\|\\||<|>|-|\\*|/|\\+|\\=)", "name": "keyword.operator.void" }
   ]
 }
