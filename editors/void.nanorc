@@ -1,10 +1,23 @@
 syntax void "\.vd$"
+
+# Functions
 color cyan "\<(echo|input)\>"
 
+# Keywords
 color red "\<(go|stop)\>"
 
+# Bool
 color brightblue "\<(true|false)\>"
 
+# Keywords
 color brightmagenta "\<(watch|on|is|where|state|as|and|or|not)\>"
 
+# Strings
 color green ""([^"\])*""
+
+# Multi-character symbols, arrows, and comparisons
+color yellow "(->|==|!=|<=|>=|\+=|-=|\*=|\/=|&&|\|\|)"
+
+# Single-character operators
+color yellow "[-+*/=<>&|]"
+
