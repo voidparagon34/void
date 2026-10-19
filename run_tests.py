@@ -26,6 +26,11 @@ for test in tests:
             expected = f.read()
         command = [sys.executable, "void_walker.py", test]
         result = subprocess.run(command, capture_output=True, text=True, input=typed)
+        if result.stderr.strip() != "":
+            print (f"{test} FAIL!")
+            print (f"Error: {result.stderr.strip()}")
+            failed += 1
+            continue
         if result.stdout.strip() == expected.strip():
             print (f"{test} PASS!")
             passed += 1
