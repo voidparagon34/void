@@ -16,6 +16,9 @@ built a simple guessing game.
 v0.8 additions
 floating point digits/decimals
 functions
+loops
+indented action, like in a case of several rules/guard leading to the same action with only the #(variable) deffering.
+indented watch blocks?
 
 
 FUNCTIONS FROM STATES?

@@ -5,10 +5,11 @@ div = "/"
 
 watch input:
     state first:
-        on.enter -> echo "Enter the first number!"
+        on.enter -> echo "Enter the first number, or enter 'q' to quit!"
         on.line where line is num ->
             num1 = line as num
             go op
+        on.line where line == "Q" or line == "q" -> stop
         on.line ->
             echo "Please enter a whole number!"
             go first
@@ -33,16 +34,16 @@ watch input:
 
     state result:
         on.enter where op == add -> 
-            echo "Answer is #(num1 + num2)"
+            echo "The answer is #(num1 + num2)"
             go first
         on.enter where op == sub -> 
-            echo "Answer is #(num1 - num2)"
+            echo "The answer is #(num1 - num2)"
             go first
         on.enter where op == mul -> 
-            echo "Answer is #(num1 * num2)"
+            echo "The answer is #(num1 * num2)"
             go first
         on.enter where op == div and num2 != 0 -> 
-            echo "Answer is #(num1 / num2)"
+            echo "The answer is #(num1 / num2)"
             go first
         on.enter where op == div and num2 == 0 -> 
             echo "ERROR! Division by zero is not allowed!"
