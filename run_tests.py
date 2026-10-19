@@ -19,7 +19,7 @@ for test in tests:
         else:
             typed = ""
         if not os.path.exists(expected_path):
-            print (f"{test} is either missing or doesn't exist!")
+            print (f"{test} is missing!")
             failed += 1
             continue
         with open(expected_path) as f:
