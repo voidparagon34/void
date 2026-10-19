@@ -18,6 +18,10 @@ for test in tests:
                 typed = f.read()
         else:
             typed = ""
+        if not os.path.exists(expected_path):
+            print (f"{test} is either missing or doesn't exist!")
+            failed += 1
+            continue
         with open(expected_path) as f:
             expected = f.read()
         command = [sys.executable, "void_walker.py", test]

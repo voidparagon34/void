@@ -26,3 +26,9 @@ Coming back. A function call remembers where it was called from and returns ther
 Inputs. A function takes parameters. go carries nothing with it. Everything lives in global variables.
 A result. A function hands a value back to whatever called it.
 Private variables. A function’s variables disappear when it finishes. Void has one shared memory for everything.
+
+v0.8 done-test: a guessing game with a random secret, and a calculator that accepts 1.5.
+v0.8 items: comments, decimals, runtime errors with line numbers, the test runner fixes, and random as a built-in.
+v0.9: in and not in, is with operators, and the shared-action question.
+v0.10: functions, after a one-page design.
+v1: a precise definition, such as the five programs it must be able to write.
