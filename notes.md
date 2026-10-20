@@ -33,8 +33,9 @@ v0.9: in and not in, is with operators, and the shared-action question.
 v0.10: functions, after a one-page design.
 v1: a precise definition, such as the five programs it must be able to write.
 
-
-"Decimals (v0.8)":
+v0.8
+---
+Decimals:
 The literal rule: digits on both sides of the dot.
 Floats inside, ints stay ints, and one num type to users.
 The display rule: up to 15 significant digits, with trailing zeros dropped.
