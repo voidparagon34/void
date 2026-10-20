@@ -14,7 +14,7 @@ watch input:
             go op
         on.line where line == "Q" or line == "q" -> stop
         on.line ->
-            echo "Please enter a whole number!"
+            echo "Please enter a number!"
             go first
 
     state op:
@@ -32,7 +32,7 @@ watch input:
             num2 = line as num
             go result
         on.line ->
-            echo "Please enter a whole number!"
+            echo "Please enter a number!"
             go second
 
     state result:

@@ -25,10 +25,14 @@ def type_name(value):
     return "text"
 
 
-def show(value):
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    return str(value)
+def show(value):                         
+    if isinstance(value, bool):              
+        return "true" if value else "false"                                   
+    
+    if isinstance(value, float):             
+        return format(value, ".15g")
+        
+    return str(value)                    
 
 def evaluate_math(node):
     op = node["operator"]
@@ -80,13 +84,18 @@ def text_to_number(text):
     if text.startswith("-"):
         negative = True
         text = text[1:]
-    if text.isdigit() and text.isascii():
+    if text.startswith(".") or text.endswith("."):
+        return None
+    if "." in text and text.replace(".", "", 1).isdigit():
+        val = float(text)
+    elif text.isdigit() and text.isascii():
         val = int(text)
-        if negative:
-            val = -val
-        return val
     else:
         return None
+
+    if negative:
+        val = -val
+    return val
 
 def evaluate(node):
     kind = node["type"]
