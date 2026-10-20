@@ -1,4 +1,4 @@
-secret = 7
+secret = 18
 
 watch input:
     state guess:

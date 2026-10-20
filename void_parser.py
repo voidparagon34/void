@@ -481,7 +481,7 @@ def parse_factor():
 
     if token.startswith("[NAME "):
         pos += 1
-        return {"type": "NAME", "Value": get_value(token)}
+        return {"type": "NAME", "Value": get_value(token), "line": current_line()}
 
     if token == KEYWORDS["true"]:
         pos += 1

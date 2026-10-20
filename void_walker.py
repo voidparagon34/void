@@ -98,7 +98,7 @@ def evaluate(node):
     if kind == "NAME":
         name = node["Value"]
         if name not in memory:
-            void_error(f"Undefined variable '{name}' found.")
+            void_error(f"Undefined variable '{name}' found", node["line"])
         return memory[name]
     if kind == "TemplateNode":
         output = ""
