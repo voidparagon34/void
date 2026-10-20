@@ -86,7 +86,7 @@ def text_to_number(text):
         text = text[1:]
     if text.startswith(".") or text.endswith("."):
         return None
-    if "." in text and text.replace(".", "", 1).isdigit():
+    if "." in text and text.replace(".", "", 1).isdigit() and text.isascii():
         val = float(text)
     elif text.isdigit() and text.isascii():
         val = int(text)
@@ -142,7 +142,7 @@ def evaluate(node):
             return True
         right = evaluate(node["right"])
         if not isinstance(right, bool):
-            void_error(f"'{op}' needs true/false values, got {type_name(right)}")
+            void_error(f"'{op}' needs true/false values, got {type_name(right)}", node["line"])
         return right
 
     if kind == "CastNode":
