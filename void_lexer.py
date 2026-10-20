@@ -38,7 +38,7 @@ def classify_token(word, tokens, line):
     if word in KEYWORDS:
         tokens.append(KEYWORDS[word])
     elif word[0] in DIGITS:
-        if not word.isdigit():
+        if not word.replace(".", "", 1).isdigit():
             void_error(f"Invalid number '{word}' (names cannot start with a digit)", line)
         tokens.append(f"[NUMBER {word}]")
     else:
@@ -127,6 +127,11 @@ def run_lexer(source_text, first_line=1):
             word = ""
             tokens.append(f"[SYMBOL {two}]")
             idx += 2
+            continue
+
+        if i == "." and word.isdigit() and (idx + 1 < len(source_text) and source_text[idx + 1] in DIGITS):
+            word = word + i
+            idx += 1
             continue
 
         if i in SINGLE_SYMBOLS:

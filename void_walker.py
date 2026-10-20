@@ -92,6 +92,8 @@ def evaluate(node):
     kind = node["type"]
 
     if kind == "NUMBER":
+        if "." in node["Value"]:
+            return float(node["Value"])
         return int(node["Value"])
     if kind == "BOOL":
         return node["Value"]
