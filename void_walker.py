@@ -113,18 +113,18 @@ def evaluate(node):
     if kind == "NegNode":
         value = evaluate(node["operand"])
         if not is_number(value):
-            void_error(f"Cannot use '-' on {type_name(value)}")
+            void_error(f"Cannot use '-' on {type_name(value)}", node["line"])
         return -value
     if kind == "NotNode":
         value = evaluate(node["operand"])
         if not isinstance(value, bool):
-            void_error(f"'not' needs a true/false value, got {type_name(value)}")
+            void_error(f"'not' needs a true/false value, got {type_name(value)}", node["line"])
         return not value
     if kind == "LogicNode":
         op = node["operator"]
         left = evaluate(node["left"])
         if not isinstance(left, bool):
-            void_error(f"'{op}' needs true/false values, got {type_name(left)}")
+            void_error(f"'{op}' needs true/false values, got {type_name(left)}", node["line"])
         if op == "and" and left is False:
             return False
         if op == "or" and left is True:

@@ -380,9 +380,10 @@ def parse_or():
     global pos
     left = parse_and()
     while peek() == KEYWORDS["or"]:
+        line = current_line()
         pos += 1
         right = parse_and()
-        left = {"type": "LogicNode", "left": left, "operator": "or", "right": right}
+        left = {"type": "LogicNode", "left": left, "operator": "or", "right": right, "line": line}
     return left
 
 
@@ -390,17 +391,19 @@ def parse_and():
     global pos
     left = parse_not()
     while peek() == KEYWORDS["and"]:
+        line = current_line()
         pos += 1
         right = parse_not()
-        left = {"type": "LogicNode", "left": left, "operator": "and", "right": right}
+        left = {"type": "LogicNode", "left": left, "operator": "and", "right": right, "line": line}
     return left
 
 
 def parse_not():
     global pos
     if peek() == KEYWORDS["not"]:
+        line = current_line()
         pos += 1
-        return {"type": "NotNode", "operand": parse_not()}
+        return {"type": "NotNode", "operand": parse_not(), "line": line}
     return parse_comparison()
 
 
@@ -454,8 +457,9 @@ def parse_term():
 def parse_unary():
     global pos
     if peek() == "[SYMBOL -]":
+        line = current_line()
         pos += 1
-        return {"type": "NegNode", "operand": parse_unary()}
+        return {"type": "NegNode", "operand": parse_unary(), "line": line}
     return parse_cast()
 
 
