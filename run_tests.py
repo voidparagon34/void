@@ -36,6 +36,9 @@ for test in tests:
             passed += 1
         else:
             print (f"{test} FAIL!")
+            print (f"Expected: {expected.strip()}")
+            print ("_____")
+            print (f"Got: {result.stdout.strip()}")
             failed += 1
 
 print (f"{test_no} total tests, {passed} passed, {failed} failed")
