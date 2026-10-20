@@ -1,0 +1,6 @@
+x = 1
+watch x:
+    is 1 ->
+        echo "a"
+        // middle
+        echo "b"

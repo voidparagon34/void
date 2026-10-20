@@ -1,0 +1,6 @@
+x = 1
+watch x:
+    // first rule
+    is 1 -> echo "one"
+    // second rule
+    is 2 -> echo "two"
