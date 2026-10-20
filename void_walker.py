@@ -46,13 +46,13 @@ def evaluate_math(node):
             return left + right
         if isinstance(left, str) and isinstance(right, str):
             return left + right
-        void_error(f"Cannot use '+' on {both}")
+        void_error(f"Cannot use '+' on {both}", node["line"])
 
     if op in ("<", ">", "<=", ">="):
         numbers = is_number(left) and is_number(right)
         texts = isinstance(left, str) and isinstance(right, str)
         if not (numbers or texts):
-            void_error(f"Cannot compare {both} with '{op}'")
+            void_error(f"Cannot compare {both} with '{op}'", node["line"])
         if op == "<":  return left < right
         if op == ">":  return left > right
         if op == "<=": return left <= right
@@ -60,18 +60,18 @@ def evaluate_math(node):
 
     # - * / %
     if not (is_number(left) and is_number(right)):
-        void_error(f"Cannot use '{op}' on {both}")
+        void_error(f"Cannot use '{op}' on {both}", node["line"])
     if op == "-": return left - right
     if op == "*": return left * right
     if op == "/":
         if right == 0:
-            void_error("Division by zero is not allowed in Void.")
+            void_error("Division by zero is not allowed in Void", node["line"])
         return left / right
     if op == "%":
         if right == 0:
-            void_error("Modulo by zero is not allowed in Void.")
+            void_error("Modulo by zero is not allowed in Void", node["line"])
         return left % right
-    void_error(f"Unknown operator '{op}'")
+    void_error(f"Unknown operator '{op}'", node["line"])
 
 
 def text_to_number(text):

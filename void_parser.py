@@ -420,9 +420,10 @@ def parse_comparison():
         return {"type": "TypeTest", "value": left, "target": "num", "negated": negated, "line": line}
     while peek() in COMPARISON_OPS:
         op = get_value(peek())
+        line = current_line()
         pos += 1
         right = parse_sum()
-        left = {"type": "MathNode", "left": left, "operator": op, "right": right}
+        left = {"type": "MathNode", "left": left, "operator": op, "right": right, "line": line}
     return left
 
 
@@ -431,9 +432,10 @@ def parse_sum():
     left = parse_term()
     while peek() == "[SYMBOL +]" or peek() == "[SYMBOL -]":
         op = get_value(peek())
+        line = current_line()
         pos += 1
         right = parse_term()
-        left = {"type": "MathNode", "left": left, "operator": op, "right": right}
+        left = {"type": "MathNode", "left": left, "operator": op, "right": right, "line": line}
     return left
 
 
@@ -442,9 +444,10 @@ def parse_term():
     left = parse_unary()
     while peek() in ["[SYMBOL *]", "[SYMBOL /]", "[SYMBOL %]"]:
         op = get_value(peek())
+        line = current_line()
         pos += 1
         right = parse_unary()
-        left = {"type": "MathNode", "left": left, "operator": op, "right": right}
+        left = {"type": "MathNode", "left": left, "operator": op, "right": right, "line": line}
     return left
 
 
