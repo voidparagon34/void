@@ -8,7 +8,11 @@
     "languages": [{
       "id": "void",
       "aliases": ["Void"],
-      "extensions": [".vd"]
+      "extensions": [".vd"],
+      "icon": {
+        "dark": "./icons/void.svg",
+        "light": "./icons/void.svg"
+      }
     }],
     "grammars": [{
       "language": "void",
