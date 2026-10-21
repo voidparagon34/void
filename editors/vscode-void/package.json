@@ -1,9 +1,11 @@
 {
-  "name": "void-lang",
+  "name": "void",
   "publisher": "void-dev",
   "displayName": "Void",
   "version": "0.0.1",
   "engines": { "vscode": "^1.70.0" },
+  "icon": "./icons/void.svg",
+  "description": "Void programming language support for Visual Studio Code",
   "contributes": {
     "languages": [{
       "id": "void",
