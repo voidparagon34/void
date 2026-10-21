@@ -41,3 +41,4 @@ Floats inside, ints stay ints, and one num type to users.
 The display rule: up to 15 significant digits, with trailing zeros dropped.
 "1.5" is num true, "1." is num false.
 Postponed: as float, is float, and integer division.
+random built in
