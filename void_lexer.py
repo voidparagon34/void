@@ -18,6 +18,8 @@ KEYWORDS = {
     "on": "[KEYWORD on]",
     "is": "[KEYWORD is]",
     "where": "[KEYWORD where]",
+    "random": "[KEYWORD random]",
+    "to": "[KEYWORD to]",
     "and": "[KEYWORD and]",
     "or": "[KEYWORD or]",
     "not": "[KEYWORD not]",

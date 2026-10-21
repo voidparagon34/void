@@ -1,3 +1,4 @@
+import random
 import os
 import sys
 sys.path.insert(0, os.getcwd())
@@ -97,6 +98,14 @@ def text_to_number(text):
         val = -val
     return val
 
+def is_whole(value):
+    if not is_number(value):
+        return False
+    elif isinstance(value, int):
+        return True
+    else:
+        return value.is_integer()
+
 def evaluate(node):
     kind = node["type"]
 
@@ -170,6 +179,17 @@ def evaluate(node):
         if node["negated"]:
             return not answer
         return answer
+
+    if kind == "RandomNode":
+        low = evaluate(node["low"])
+        high = evaluate(node["high"])
+        if not is_whole(low) or not is_whole(high):
+            void_error("'random' needs whole numbers", node["line"])
+            low = int(low)
+            high = int(high)
+        if low > high:
+            void_error("'random' needs the low end to be no bigger than the high end", node["line"])
+        return random.randint(low, high)
         
     void_error(f"Internal error: unknown node type '{kind}'")
 

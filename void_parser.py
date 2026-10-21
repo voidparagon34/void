@@ -453,15 +453,28 @@ def parse_term():
         left = {"type": "MathNode", "left": left, "operator": op, "right": right, "line": line}
     return left
 
-
 def parse_unary():
     global pos
     if peek() == "[SYMBOL -]":
         line = current_line()
         pos += 1
         return {"type": "NegNode", "operand": parse_unary(), "line": line}
+    if peek() == KEYWORDS["random"]:
+        return parse_random()
     return parse_cast()
 
+def parse_random():
+    global pos
+    line = current_line()
+    pos += 1
+    low = parse_sum()
+    if peek() == KEYWORDS["to"]:
+        pos += 1
+        high = parse_sum()
+    else:
+        parse_error(f"Expected 'to' after the low end of 'random', found {describe(peek())}") 
+        pos += 1
+    return {"type": "RandomNode", "low": low, "high": high, "line": line}
 
 def parse_cast():
     global pos

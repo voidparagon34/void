@@ -10,7 +10,7 @@ color red "\<(go|stop)\>"
 color brightblue "\<(true|false)\>"
 
 # Keywords
-color brightmagenta "\<(watch|on|is|where|state|as|and|or|not)\>"
+color brightmagenta "\<(watch|on|is|where|state|random|to|as|and|or|not)\>"
 
 # Strings
 color green ""([^"\])*""
