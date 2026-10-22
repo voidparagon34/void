@@ -1,0 +1,4 @@
+x = "a"
+a = "q"
+watch x:
+    is "a" -> echo "literal"

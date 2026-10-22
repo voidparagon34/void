@@ -299,7 +299,10 @@ def run_actions(actions, watch_block):
 def pattern_matches(case, current_val):
     global current_subject
     if isinstance(case["pattern"], str):
-        return show(current_val)
+        if case["pattern"] == show(current_val):
+            return True
+        else:
+            return False
     else:
         current_subject = current_val
         return evaluate(case["pattern"])
@@ -307,7 +310,8 @@ def pattern_matches(case, current_val):
 def run_watch_cases(watch_block, current_val):
     # First matching rule wins. The guard is only checked once the pattern matched.
     for case in active_cases(watch_block):
-        pattern_matches(case, current_val)
+        if not pattern_matches(case, current_val) or not case["pattern_type"] == "is":
+            continue
         if not guard_passes(case):
             continue
         run_actions(case["actions"], watch_block)

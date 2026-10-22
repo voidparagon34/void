@@ -275,6 +275,18 @@ def parse_state(block_indent):
             break
     return {"type": "State", "name": name, "cases": cases, "line": line}
 
+def parse_is_test():
+    global pos
+    line = current_line()
+    if peek() in COMPARISON_OPS:
+        value = get_value(peek())
+        pos += 1
+        right = parse_sum()
+        return {"type": "MathNode", "left": {"type": "SUBJECT", "line": line}, "operator": value, "right": right, "line": line}
+    else:
+        right = parse_sum()
+        return {"type": "MathNode", "left": {"type": "SUBJECT", "line": line}, "operator": "==", "right": right, "line": line}
+
 def parse_case(rule_indent):
     global pos
     line = current_line()
@@ -283,7 +295,7 @@ def parse_case(rule_indent):
     if token == KEYWORDS["is"]:
         pattern_type = "is"
         pos += 1
-        pattern = parse_pattern()
+        pattern = parse_is_test()
     elif token == KEYWORDS["on"]:
         pattern_type = "on"
         pos += 1

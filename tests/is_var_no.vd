@@ -1,0 +1,4 @@
+a = "+"
+x = "q"
+watch x:
+    is a -> echo "same"
