@@ -12,6 +12,7 @@ waiting_names = []
 pending_enters = []
 running_reactions = False
 stop_requested = False
+current_subject = None
 
 
 def is_number(value):
@@ -206,6 +207,10 @@ def evaluate(node):
             return not answer
         return answer
 
+    if kind == "SUBJECT":
+        return current_subject
+        
+
     void_error(f"Internal error: unknown node type '{kind}'")
 
 def check_rule(node, case, in_state):
@@ -291,12 +296,18 @@ def run_actions(actions, watch_block):
         else:
             run_action(action, watch_block)
 
+def pattern_matches(case, current_val):
+    global current_subject
+    if isinstance(case["pattern"], str):
+        return show(current_val)
+    else:
+        current_subject = current_val
+        return evaluate(case["pattern"])
+
 def run_watch_cases(watch_block, current_val):
     # First matching rule wins. The guard is only checked once the pattern matched.
-    shown = show(current_val)
     for case in active_cases(watch_block):
-        if case["pattern_type"] != "is" or case["pattern"] != shown:
-            continue
+        pattern_matches(case, current_val)
         if not guard_passes(case):
             continue
         run_actions(case["actions"], watch_block)

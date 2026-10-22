@@ -1,0 +1,3 @@
+x = "b"
+watch x:
+    is in "abc" -> echo "early"

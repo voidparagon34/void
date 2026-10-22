@@ -1,0 +1,3 @@
+x = "z"
+watch x:
+    is not in "abc" -> echo "late"

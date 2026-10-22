@@ -1,0 +1,4 @@
+x = 10
+watch x:
+    is >= 18 -> echo "adult"
+    is < 18 -> echo "minor"

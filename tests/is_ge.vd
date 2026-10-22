@@ -1,0 +1,3 @@
+x = 20
+watch x:
+    is >= 18 -> echo "adult"

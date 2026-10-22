@@ -1,0 +1,3 @@
+x = 15
+watch x:
+    is >= 13 and <= 19 -> echo "teen"

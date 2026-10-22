@@ -4,7 +4,7 @@
     { "match": "\\b(echo|input)\\b", "name": "support.function.void" },
     { "match": "\\b(go|stop)\\b", "name": "keyword.control.void" },
     { "match": "\\b(true|false)\\b", "name": "constant.language.void" },
-    { "match": "\\b(watch|on|is|where|state|random|to|as|and|or|not)\\b", "name": "keyword.other.void" },
+    { "match": "\\b(watch|on|is|where|state|random|to|as|and|or|in|not)\\b", "name": "keyword.other.void" },
     { "match": "\"[^\"]*\"", "name": "string.quoted.double.void" },
     { "match": "//.*$", "name": "comment.line.double_slash.void" },
     { "match": "(?:->|==|!=|<=|>=|\\%|\\|\\||<|>|-|\\*|/|\\+|\\=)", "name": "keyword.operator.void" }
