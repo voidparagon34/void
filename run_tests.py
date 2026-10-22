@@ -37,7 +37,7 @@ for test in tests:
         else:
             print (f"{test} FAIL!")
             print (f"Expected: {expected.strip()}")
-            print ("_____")
+            print ("-----")
             print (f"Got: {result.stdout.strip()}")
             failed += 1
 

@@ -190,7 +190,22 @@ def evaluate(node):
         if low > high:
             void_error("'random' needs the low end to be no bigger than the high end", node["line"])
         return random.randint(low, high)
-        
+
+    if kind == "InTest":
+        left = evaluate(node["left"])
+        right = evaluate(node["right"])
+        if not isinstance(left, str) or not isinstance(right, str):
+            if node["negated"] == False:
+                void_error(f"Cannot use 'in' on {type_name(left)} and {type_name(right)}", node["line"])
+            else:
+                void_error(f"Cannot use 'not in' on {type_name(left)} and {type_name(right)}", node["line"])
+        answer = False
+        if left != "" and left in right:
+            answer = True
+        if node["negated"]:
+            return not answer
+        return answer
+
     void_error(f"Internal error: unknown node type '{kind}'")
 
 def check_rule(node, case, in_state):

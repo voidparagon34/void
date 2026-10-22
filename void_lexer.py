@@ -22,6 +22,7 @@ KEYWORDS = {
     "to": "[KEYWORD to]",
     "and": "[KEYWORD and]",
     "or": "[KEYWORD or]",
+    "in": "[KEYWORD in]",
     "not": "[KEYWORD not]",
     "true": "[KEYWORD true]",
     "false": "[KEYWORD false]",

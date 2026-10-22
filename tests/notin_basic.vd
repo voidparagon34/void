@@ -1,0 +1,2 @@
+echo "x" not in "abc"
+echo "a" not in "abc"

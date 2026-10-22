@@ -421,6 +421,17 @@ def parse_comparison():
             parse_error(f"Expected a type name after 'is', found {describe(peek())}")
         pos += 1
         return {"type": "TypeTest", "value": left, "target": "num", "negated": negated, "line": line}
+    line = current_line()
+    negated = False
+    if peek() == KEYWORDS["in"]:
+        pos += 1
+        right = parse_sum()
+        return {"type": "InTest", "left": left, "right": right, "negated": negated, "line": line}
+    elif peek() == KEYWORDS["not"] and peek(1) == KEYWORDS["in"]:
+        negated = True
+        pos += 2
+        right = parse_sum()
+        return {"type": "InTest", "left": left, "right": right, "negated": negated, "line": line}
     while peek() in COMPARISON_OPS:
         op = get_value(peek())
         line = current_line()

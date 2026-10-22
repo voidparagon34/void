@@ -1,0 +1,1 @@
+echo "a" in "abc" and "z" not in "abc"
