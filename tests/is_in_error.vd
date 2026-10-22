@@ -1,0 +1,3 @@
+x = 5
+watch x:
+    is in "abc" -> echo "wrong"

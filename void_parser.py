@@ -278,6 +278,17 @@ def parse_state(block_indent):
 def parse_is_test():
     global pos
     line = current_line()
+    if peek() == KEYWORDS["in"]:
+        pos += 1
+        right = parse_sum()
+        negated = False
+        return {"type": "InTest", "left": {"type": "SUBJECT", "line": line}, "right": right, "negated": negated, "line": line}
+    else:
+        if peek() == KEYWORDS["not"] and peek(1) == KEYWORDS["in"]:
+            pos += 2
+            right = parse_sum()
+            negated = True
+            return {"type": "InTest", "left": {"type": "SUBJECT", "line": line}, "right": right, "negated": negated, "line": line}
     if peek() in COMPARISON_OPS:
         value = get_value(peek())
         pos += 1
