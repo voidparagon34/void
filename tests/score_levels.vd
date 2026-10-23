@@ -1,0 +1,11 @@
+score = 0
+
+watch input:
+    on.line where line is num -> score = score + line as num
+    on.line is "end" -> stop
+    
+watch score:
+    is >= 20 ->
+        echo "You win!"
+        stop
+    is >= 10 -> echo "Level up!"
