@@ -215,6 +215,8 @@ def evaluate(node):
 
 def check_rule(node, case, in_state):
     if case["pattern_type"] == "on" and case["pattern"] == "enter":
+        if case["is_test"] != None:
+            void_error("'on.enter' cannot have an 'is' test", case["line"])
         if not in_state:
             void_error("'on.enter' rules can only be used inside a state", case["line"])
         return

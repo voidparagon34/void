@@ -12,14 +12,14 @@ watch input:
         on.line where line is num ->
             num1 = line as num
             go op
-        on.line where line == "Q" or line == "q" -> stop
+        on.line is "Q" or "q" -> stop
         on.line ->
             echo "Please enter a number!"
             go first
 
     state op:
         on.enter -> echo "Enter the operator!"
-        on.line where line == add or line == sub or line == mul or line == div -> 
+        on.line is add or sub or mul or div -> 
             op = line
             go second
         on.line -> 

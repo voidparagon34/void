@@ -13,6 +13,6 @@ watch input:
 
     state again:
         on.enter -> echo "Want to play again? Y/N"
-        on.line where line == "Y" or line == "y" -> go guess
-        on.line where line == "N" or line =="n" -> stop
+        on.line is "Y" or "y" -> go guess
+        on.line is "N" or "n" -> stop
         on.line -> echo "Please enter Y or N!"

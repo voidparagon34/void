@@ -1,0 +1,3 @@
+watch input:
+    state s:
+        on.enter is "x" -> echo "hi"
