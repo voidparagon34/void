@@ -1,0 +1,3 @@
+x = 11
+watch x:
+    is < 5 or >= 10 and <= 12 -> echo "hit"

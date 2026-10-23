@@ -298,6 +298,26 @@ def parse_is_test():
         right = parse_sum()
         return {"type": "MathNode", "left": {"type": "SUBJECT", "line": line}, "operator": "==", "right": right, "line": line}
 
+def parse_is_and():
+    global pos
+    left = parse_is_test()
+    while peek() == KEYWORDS["and"]:
+        line = current_line()
+        pos += 1
+        right = parse_is_test()
+        left = {"type": "LogicNode", "left": left, "operator": "and", "right": right, "line": line}
+    return left
+
+def parse_is_or():
+    global pos
+    left = parse_is_and()
+    while peek() == KEYWORDS["or"]:
+        line = current_line()
+        pos += 1
+        right = parse_is_and()
+        left = {"type": "LogicNode", "left": left, "operator": "or", "right": right, "line": line}
+    return left
+
 def parse_case(rule_indent):
     global pos
     line = current_line()
@@ -306,7 +326,7 @@ def parse_case(rule_indent):
     if token == KEYWORDS["is"]:
         pattern_type = "is"
         pos += 1
-        pattern = parse_is_test()
+        pattern = parse_is_or()
     elif token == KEYWORDS["on"]:
         pattern_type = "on"
         pos += 1

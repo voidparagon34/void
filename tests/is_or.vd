@@ -1,0 +1,3 @@
+x = "y"
+watch x:
+    is "Y" or "y" -> echo "yes"
