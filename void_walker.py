@@ -365,6 +365,13 @@ def update_memory(name, value):
         trigger_reactions(name)
         drain_queue()
 
+def subject_test_passes(case, value):
+    global current_subject
+    if case["is_test"] == None:
+        return True
+    else:
+        current_subject = value
+        return evaluate(case["is_test"])
 
 def start_reactive_loop():
     global running_reactions
@@ -390,7 +397,7 @@ def start_reactive_loop():
         running_reactions = True
         for watch_block in subscriptions["input"]:
             for case in active_cases(watch_block):
-                if case["pattern_type"] == "on" and case["pattern"] == "line" and guard_passes(case):
+                if case["pattern_type"] == "on" and case["pattern"] == "line" and subject_test_passes(case, line) and guard_passes(case):
                     run_actions(case["actions"], watch_block)
                     break
         drain_queue()

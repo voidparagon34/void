@@ -1,0 +1,3 @@
+watch input:
+    on.line is in "0123456789" -> echo "digit"
+    on.line -> echo "other"

@@ -322,6 +322,8 @@ def parse_case(rule_indent):
     global pos
     line = current_line()
     token = peek()
+    guard = None
+    is_test = None
 
     if token == KEYWORDS["is"]:
         pattern_type = "is"
@@ -331,10 +333,12 @@ def parse_case(rule_indent):
         pattern_type = "on"
         pos += 1
         pattern = parse_event_name()
+        if peek() == KEYWORDS["is"]:
+            pos += 1
+            is_test = parse_is_or()
     else:
         parse_error(f"Expected 'is' or 'on' at the start of a rule, found {describe(token)}")
 
-    guard = None
     if peek() == KEYWORDS["where"]:
         pos += 1
         guard = parse_expression()
@@ -376,7 +380,7 @@ def parse_case(rule_indent):
         actions.append(action)
 
     return {"type": "Case", "pattern_type": pattern_type, "pattern": pattern,
-            "guard": guard, "actions": actions, "line": line}
+            "guard": guard, "actions": actions, "line": line, "is_test": is_test}
 
 
 def dissect_string(text):
