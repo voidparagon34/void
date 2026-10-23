@@ -42,3 +42,11 @@ The display rule: up to 15 significant digits, with trailing zeros dropped.
 "1.5" is num true, "1." is num false.
 Postponed: as float, is float, and integer division.
 random built in
+
+v0.9
+---
+
+Added in, not in rules
+added more flexible is logic rules
+added is rules for on.line events
+optimized void, decreasing runtime from 3.32s to 2.88

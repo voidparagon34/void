@@ -40,7 +40,6 @@ def evaluate_math(node):
     op = node["operator"]
     left = evaluate(node["left"])
     right = evaluate(node["right"])
-    both = f"{type_name(left)} and {type_name(right)}"
 
     if op == "==":
         return type_name(left) == type_name(right) and left == right
@@ -52,13 +51,13 @@ def evaluate_math(node):
             return left + right
         if isinstance(left, str) and isinstance(right, str):
             return left + right
-        void_error(f"Cannot use '+' on {both}", node["line"])
+        void_error(f"Cannot use '+' on {type_name(left)} and {type_name(right)}", node["line"])
 
     if op in ("<", ">", "<=", ">="):
         numbers = is_number(left) and is_number(right)
         texts = isinstance(left, str) and isinstance(right, str)
         if not (numbers or texts):
-            void_error(f"Cannot compare {both} with '{op}'", node["line"])
+            void_error(f"Cannot compare {type_name(left)} and {type_name(right)} with '{op}'", node["line"])
         if op == "<":  return left < right
         if op == ">":  return left > right
         if op == "<=": return left <= right
@@ -66,7 +65,7 @@ def evaluate_math(node):
 
     # - * / %
     if not (is_number(left) and is_number(right)):
-        void_error(f"Cannot use '{op}' on {both}", node["line"])
+        void_error(f"Cannot use '{op}' on {type_name(left)} and {type_name(right)}", node["line"])
     if op == "-": return left - right
     if op == "*": return left * right
     if op == "/":
