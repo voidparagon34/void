@@ -104,6 +104,51 @@ def parse(token_list):
             tree.append(parse_statement())
     return tree
 
+def parse_define():
+    global pos
+    line = current_line()
+    pos += 1
+    if not peek().startswith("[NAME "):
+        parse_error(f"Expected a function name after 'define', found {describe(peek())}")
+    name = get_value(peek())
+    pos += 1
+    if not peek() == "[SYMBOL (]":
+        parse_error(f"Missing parenthesis opening after function {name}")
+    pos += 1
+    parameters = []
+    if peek() == "[SYMBOL )]" and peek(1) == "[SYMBOL :]":
+        pos += 2
+    else:
+        while True:
+            if peek().startswith("[NAME "):
+                if not get_value(peek()) in parameters:
+                    parameters.append(get_value(peek()))
+                    pos += 1
+                else:
+                    parse_error(f"Parameter {get_value(peek())} has been used twice")
+            else:
+                parse_error("Only strings are allowed within definition parenthesis")
+            if peek() == "[SYMBOL ,]":
+                pos += 1
+                if peek() == "[SYMBOL )]":
+                    parse_error("Expected a function parameter after comma")
+            else:
+                break
+    if peek() == "[SYMBOL )]":
+        pos += 1
+    if peek() == "[SYMBOL :]":
+        pos += 1
+    if not peek() == "[LINE_BREAK]":
+        parse_error("Missing line break after function definition")
+    pos += 1
+    while peek() == "[LINE_BREAK]":
+        pos += 1
+    if not peek().startswith("[INDENT"):
+        parse_error("Expected an indent after function definition")
+    indent = int(peek()[8:-1])
+    if int(peek()[8:-1]) != indent:
+        parse_error("Inconsistent indentation under the function definition")
+    return parse_error("Function body not yet finished")
 
 def parse_statement():
     global pos
