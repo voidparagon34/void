@@ -116,9 +116,7 @@ def parse_define():
         parse_error(f"Missing parenthesis opening after function {name}")
     pos += 1
     parameters = []
-    if peek() == "[SYMBOL )]" and peek(1) == "[SYMBOL :]":
-        pos += 2
-    else:
+    if not peek() == "[SYMBOL )]":
         while True:
             if peek().startswith("[NAME "):
                 if not get_value(peek()) in parameters:
@@ -127,17 +125,19 @@ def parse_define():
                 else:
                     parse_error(f"Parameter {get_value(peek())} has been used twice")
             else:
-                parse_error("Only strings are allowed within definition parenthesis")
+                parse_error("Only names are allowed within definition parenthesis")
             if peek() == "[SYMBOL ,]":
                 pos += 1
                 if peek() == "[SYMBOL )]":
                     parse_error("Expected a function parameter after comma")
             else:
                 break
-    if peek() == "[SYMBOL )]":
-        pos += 1
-    if peek() == "[SYMBOL :]":
-        pos += 1
+    if not peek() == "[SYMBOL )]":
+        parse_error("Missing parenthesis closing after function parameters")
+    pos += 1
+    if not peek() == "[SYMBOL :]":
+        parse_error("Missing colon after function parameters")
+    pos += 1
     if not peek() == "[LINE_BREAK]":
         parse_error("Missing line break after function definition")
     pos += 1
@@ -145,9 +145,9 @@ def parse_define():
         pos += 1
     if not peek().startswith("[INDENT"):
         parse_error("Expected an indent after function definition")
-    indent = int(peek()[8:-1])
-    if int(peek()[8:-1]) != indent:
-        parse_error("Inconsistent indentation under the function definition")
+    #indent = int(peek()[8:-1])
+    #if int(peek()[8:-1]) != indent:
+     #   parse_error("Inconsistent indentation under the function definition")
     return parse_error("Function body not yet finished")
 
 def parse_statement():
@@ -176,6 +176,9 @@ def parse_statement():
 
     if token == KEYWORDS["watch"]:
         return parse_watch_block()
+
+    if token == KEYWORDS["define"]:
+        return parse_define()
     
     value = parse_expression()
     end_of_statement()

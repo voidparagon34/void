@@ -1,3 +1,61 @@
-watch input:
-    on.line where line is num -> echo "number"
-    on.line -> echo "Not a number"
+num = random 0 to 1
+watch num:
+    state null:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go first
+
+    state first:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go second
+        
+    state second:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go third
+
+    state third:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go fourth
+
+    state fourth:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go fifth
+
+    state fifth:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go sixth
+
+    state sixth:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go seventh
+
+    state seventh:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go eighth
+
+    state eighth:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go ninth
+
+    state ninth:
+        on.enter -> 
+            echo num
+            num = random 0 to 1
+            go null
