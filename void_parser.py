@@ -622,7 +622,24 @@ def parse_factor():
         return {"type": "NUMBER", "Value": get_value(token)}
 
     if token.startswith("[NAME "):
-        pos += 1
+        if peek(1) == "[SYMBOL (]":
+            line = current_line()
+            name = get_value(peek())
+            pos += 2
+            args = []
+            if peek() != "[SYMBOL )]":
+                while True:
+                    args.append(parse_expression())
+                    if peek() == "[SYMBOL ,]":
+                        pos += 1
+                        if peek() == "[SYMBOL )]":
+                            parse_error("Expected an argument after comma")
+                    else:
+                        break
+                if peek() != "[SYMBOL )]":
+                    parse_error(f"Missing closing parenthesis after the arguments to {name}")
+                pos += 1
+                return {"type": "CallNode", "name": name, "args": args, "line": line}
         return {"type": "NAME", "Value": get_value(token), "line": current_line()}
 
     if token == KEYWORDS["true"]:

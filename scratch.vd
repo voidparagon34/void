@@ -1,3 +1,1 @@
-define f(a):
-    define g(b):
-    echo b
+echo double(4)
