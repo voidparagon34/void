@@ -50,3 +50,4 @@ Added in, not in rules
 added more flexible is logic rules
 added is rules for on.line events
 optimized void, decreasing runtime from 3.32s to 2.88
+parse_define header checks without tests yet: missing name, missing (, trailing comma, missing indent, no parameters.

@@ -144,11 +144,25 @@ def parse_define():
     while peek() == "[LINE_BREAK]":
         pos += 1
     if not peek().startswith("[INDENT"):
-        parse_error("Expected an indent after function definition")
-    #indent = int(peek()[8:-1])
-    #if int(peek()[8:-1]) != indent:
-     #   parse_error("Inconsistent indentation under the function definition")
-    return parse_error("Function body not yet finished")
+        parse_error("Expected an indent under the function definition")
+    indent = int(peek()[8:-1])
+    body = []
+    while True:
+        if int(peek()[8:-1]) != indent:
+            parse_error("Inconsistent indentation under the function definition")
+        pos += 1
+        body.append(parse_statement())
+        j = pos
+        while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
+            j += 1
+        if j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) == indent:
+            pos = j
+        elif j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) > indent:
+            pos = j
+            parse_error("Inconsistent indentation under the function definition")
+        else:
+            break
+    return {"type": "FunctionDef", "name": name, "params": parameters, "body": body, "line": line}
 
 def parse_statement():
     global pos
