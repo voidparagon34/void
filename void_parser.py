@@ -151,6 +151,8 @@ def parse_define():
         if int(peek()[8:-1]) != indent:
             parse_error("Inconsistent indentation under the function definition")
         pos += 1
+        if peek() == KEYWORDS["define"]:
+            parse_error("Functions cannot be defined inside functions")
         body.append(parse_statement())
         j = pos
         while j < len(tokens) and tokens[j] == "[LINE_BREAK]":

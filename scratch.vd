@@ -1,2 +1,3 @@
 define f(a):
-    echo "hi"
+    define g(b):
+    echo b
