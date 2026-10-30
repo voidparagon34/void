@@ -1,2 +1,2 @@
-define f(a,b):
+define f(a b):
     echo "Hello, World!"
