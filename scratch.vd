@@ -1,1 +1,5 @@
-echo double(4)
+define f():
+    echo a
+
+define f():
+    echo a

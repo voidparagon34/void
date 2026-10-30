@@ -7,6 +7,7 @@ from void_parser import parse
 
 #===== Void walker =====
 memory = {}
+functions = {}
 subscriptions = {}
 waiting_names = []
 pending_enters = []
@@ -408,6 +409,13 @@ def start_reactive_loop():
 
 def run(tree):
     global running_reactions
+    for func in tree:
+        if func["type"] == "FunctionDef":
+            name = func["name"]
+            if func["name"] in functions:
+                void_error(f"Function {name} is already defined", func["line"])
+            else:
+                functions[name] = func
     for node in tree:
         kind = node["type"]
         if kind == "WatchBlock":
@@ -427,6 +435,8 @@ def run(tree):
             update_memory(node["name"], evaluate(node["value"]))
         elif kind == "EchoStatement":
             print(show(evaluate(node["value"])))
+        elif kind == "FunctionDef":
+            pass
         else:
             evaluate(node)
     start_reactive_loop()

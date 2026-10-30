@@ -640,6 +640,8 @@ def parse_factor():
                     parse_error(f"Missing closing parenthesis after the arguments to {name}")
                 pos += 1
                 return {"type": "CallNode", "name": name, "args": args, "line": line}
+        line = current_line()
+        pos += 1
         return {"type": "NAME", "Value": get_value(token), "line": current_line()}
 
     if token == KEYWORDS["true"]:
