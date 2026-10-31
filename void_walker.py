@@ -220,7 +220,9 @@ def evaluate(node):
         lenpar = len(func["params"])
         if lenarg != lenpar:
             void_error(f"Function '{name}' needs {lenpar} arguments but got {lenarg}", node["line"])
-        
+        for statement in func["body"]:
+            run_statement(statement)
+        return None
 
     void_error(f"Internal error: unknown node type '{kind}'")
 
@@ -423,6 +425,15 @@ def assign(name, value):
     else:
         current_scope[name] = value
 
+def run_statement(node):
+    kind = node["type"]
+    if kind == "AssignStatement":
+        update_memory(node["name"], evaluate(node["value"]))
+    elif kind == "EchoStatement":
+        print(show(evaluate(node["value"])))
+    else:
+        evaluate(node)
+        
 def run(tree):
     global running_reactions
     for func in tree:

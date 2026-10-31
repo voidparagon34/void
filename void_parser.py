@@ -636,13 +636,13 @@ def parse_factor():
                             parse_error("Expected an argument after comma")
                     else:
                         break
-                if peek() != "[SYMBOL )]":
-                    parse_error(f"Missing closing parenthesis after the arguments to {name}")
-                pos += 1
-                return {"type": "CallNode", "name": name, "args": args, "line": line}
+            if peek() != "[SYMBOL )]":
+                parse_error(f"Missing closing parenthesis after the arguments to {name}")
+            pos += 1
+            return {"type": "CallNode", "name": name, "args": args, "line": line}
         line = current_line()
         pos += 1
-        return {"type": "NAME", "Value": get_value(token), "line": current_line()}
+        return {"type": "NAME", "Value": get_value(token), "line": line}
 
     if token == KEYWORDS["true"]:
         pos += 1
