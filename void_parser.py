@@ -5,6 +5,7 @@ from void_lexer import KEYWORDS, run_lexer, void_error
 #===== Void Parser =====
 tokens = []
 pos = 0
+in_function = False
 tree = []
 interp_line = None   # line number of the string we are inside while parsing a #( ) hole
 
@@ -106,6 +107,7 @@ def parse(token_list):
 
 def parse_define():
     global pos
+    global in_function
     line = current_line()
     pos += 1
     if not peek().startswith("[NAME "):
@@ -147,6 +149,7 @@ def parse_define():
         parse_error("Expected an indent under the function definition")
     indent = int(peek()[8:-1])
     body = []
+    in_function = True
     while True:
         if int(peek()[8:-1]) != indent:
             parse_error("Inconsistent indentation under the function definition")
@@ -164,6 +167,7 @@ def parse_define():
             parse_error("Inconsistent indentation under the function definition")
         else:
             break
+    in_function = False
     return {"type": "FunctionDef", "name": name, "params": parameters, "body": body, "line": line}
 
 def parse_statement():
@@ -189,6 +193,16 @@ def parse_statement():
         value = parse_expression()
         end_of_statement()
         return {"type": "EchoStatement", "value": value}
+
+    if token == KEYWORDS["give"]:
+        line = current_line()
+        pos += 1
+        value = parse_expression()
+        end_of_statement()
+        if in_function == False:
+            parse_error("'give' can only be used inside a function")
+        return {"type": "GiveStatement", "value": value, "line": line}
+        
 
     if token == KEYWORDS["watch"]:
         return parse_watch_block()

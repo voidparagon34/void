@@ -1,6 +1,3 @@
-define f(n):
-    echo n
-
-f(1)
-echo n
-    
+define double(n):
+    give n * 2
+echo double(4)

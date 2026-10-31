@@ -108,6 +108,32 @@ def is_whole(value):
     else:
         return value.is_integer()
 
+def call_function(node):
+    global current_scope
+    name = node["name"]
+    if name not in functions:
+        void_error(f"Unknown function '{name}'", node["line"])
+    func = functions[name]
+    lenarg = len(node["args"])
+    lenpar = len(func["params"])
+    if lenarg != lenpar:
+        void_error(f"Function '{name}' needs {lenpar} arguments but got {lenarg}", node["line"])
+    values = []
+    for item in node["args"]:
+        values.append(evaluate(item))
+    kitchen = dict(zip(func["params"], values))
+    old_scope = current_scope
+    current_scope = kitchen
+    for statement in func["body"]:
+        state = run_statement(statement)
+        if state != None:
+            current_scope = old_scope
+            return state["gave"]
+    current_scope = old_scope
+    return None
+    
+
+
 def evaluate(node):
     global current_scope
     kind = node["type"]
@@ -213,24 +239,13 @@ def evaluate(node):
         return current_subject
 
     if kind == "CallNode":
+        result = call_function(node)
         name = node["name"]
-        if name not in functions:
-            void_error(f"Unknown function '{name}'", node["line"])
-        func = functions[name]
-        lenarg = len(node["args"])
-        lenpar = len(func["params"])
-        if lenarg != lenpar:
-            void_error(f"Function '{name}' needs {lenpar} arguments but got {lenarg}", node["line"])
-        values = []
-        for item in node["args"]:
-            values.append(evaluate(item))
-        kitchen = dict(zip(func["params"], values))
-        old_scope = current_scope
-        current_scope = kitchen
-        for statement in func["body"]:
-            run_statement(statement)
-        current_scope = old_scope
-        return None
+        line = node["line"]
+        if result is None:
+            void_error(f"Function '{name}' did not give a value", line)
+        return result
+
 
     void_error(f"Internal error: unknown node type '{kind}'")
 
@@ -439,8 +454,14 @@ def run_statement(node):
         assign(node["name"], evaluate(node["value"]))
     elif kind == "EchoStatement":
         print(show(evaluate(node["value"])))
+    elif kind == "GiveStatement":
+        value = evaluate(node["value"])
+        return {"gave": value}
     else:
-        evaluate(node)
+        if kind == "CallNode":
+            call_function(node)
+        else:
+            evaluate(node)
         
 def run(tree):
     global running_reactions
@@ -473,7 +494,10 @@ def run(tree):
         elif kind == "FunctionDef":
             pass
         else:
-            evaluate(node)
+            if kind == "CallNode":
+                call_function(node)
+            else:
+                evaluate(node)
     start_reactive_loop()
 
 
