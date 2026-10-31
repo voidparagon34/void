@@ -8,6 +8,7 @@ from void_parser import parse
 #===== Void walker =====
 memory = {}
 functions = {}
+current_scope = memory
 subscriptions = {}
 waiting_names = []
 pending_enters = []
@@ -118,9 +119,9 @@ def evaluate(node):
         return node["Value"]
     if kind == "NAME":
         name = node["Value"]
-        if name not in memory:
+        if name not in current_scope:
             void_error(f"Undefined variable '{name}' found", node["line"])
-        return memory[name]
+        return current_scope[name]
     if kind == "TemplateNode":
         output = ""
         for part in node["parts"]:
@@ -209,6 +210,16 @@ def evaluate(node):
 
     if kind == "SUBJECT":
         return current_subject
+
+    if kind == "CallNode":
+        name = node["name"]
+        if name not in functions:
+            void_error(f"Unknown function '{name}'", node["line"])
+        func = functions[name]
+        lenarg = len(node["args"])
+        lenpar = len(func["params"])
+        if lenarg != lenpar:
+            void_error(f"Function '{name}' needs {lenpar} arguments but got {lenarg}", node["line"])
         
 
     void_error(f"Internal error: unknown node type '{kind}'")
@@ -406,6 +417,11 @@ def start_reactive_loop():
         if stop_requested:
             break
 
+def assign(name, value):
+    if current_scope is memory:
+        update_memory(name, value)
+    else:
+        current_scope[name] = value
 
 def run(tree):
     global running_reactions

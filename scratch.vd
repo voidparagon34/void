@@ -1,5 +1,5 @@
-define f():
+define f(a, b):
     echo a
 
-define f():
-    echo a
+
+f(1)
