@@ -9,6 +9,8 @@ from void_parser import parse
 memory = {}
 functions = {}
 current_scope = memory
+call_depth = 0
+MAX_CALL_DEPTH = 100
 subscriptions = {}
 waiting_names = []
 pending_enters = []
@@ -110,6 +112,7 @@ def is_whole(value):
 
 def call_function(node):
     global current_scope
+    global call_depth
     name = node["name"]
     if name not in functions:
         void_error(f"Unknown function '{name}'", node["line"])
@@ -118,6 +121,9 @@ def call_function(node):
     lenpar = len(func["params"])
     if lenarg != lenpar:
         void_error(f"Function '{name}' needs {lenpar} arguments but got {lenarg}", node["line"])
+    call_depth += 1
+    if call_depth > MAX_CALL_DEPTH:
+        void_error("Function calls are nested too deeply", node["line"])
     values = []
     for item in node["args"]:
         values.append(evaluate(item))
@@ -128,8 +134,10 @@ def call_function(node):
         state = run_statement(statement)
         if state != None:
             current_scope = old_scope
+            call_depth = call_depth - 1
             return state["gave"]
     current_scope = old_scope
+    call_depth = call_depth - 1
     return None
     
 
