@@ -1,4 +1,6 @@
-define f():
-    echo "x"
-f()
-f()
+define f(n):
+    echo n
+
+f(1)
+echo n
+    

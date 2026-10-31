@@ -109,6 +109,7 @@ def is_whole(value):
         return value.is_integer()
 
 def evaluate(node):
+    global current_scope
     kind = node["type"]
 
     if kind == "NUMBER":
@@ -220,8 +221,15 @@ def evaluate(node):
         lenpar = len(func["params"])
         if lenarg != lenpar:
             void_error(f"Function '{name}' needs {lenpar} arguments but got {lenarg}", node["line"])
+        values = []
+        for item in node["args"]:
+            values.append(evaluate(item))
+        kitchen = dict(zip(func["params"], values))
+        old_scope = current_scope
+        current_scope = kitchen
         for statement in func["body"]:
             run_statement(statement)
+        current_scope = old_scope
         return None
 
     void_error(f"Internal error: unknown node type '{kind}'")
@@ -428,7 +436,7 @@ def assign(name, value):
 def run_statement(node):
     kind = node["type"]
     if kind == "AssignStatement":
-        update_memory(node["name"], evaluate(node["value"]))
+        assign(node["name"], evaluate(node["value"]))
     elif kind == "EchoStatement":
         print(show(evaluate(node["value"])))
     else:

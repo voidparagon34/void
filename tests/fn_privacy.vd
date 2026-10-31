@@ -1,0 +1,4 @@
+x = 5
+define f():
+    echo x
+f()
