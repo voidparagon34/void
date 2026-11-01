@@ -1,2 +1,3 @@
-watch input:
-    on.line -> give 1
+define f():
+    echo "Hello, World!"
+
