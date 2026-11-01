@@ -254,7 +254,6 @@ def evaluate(node):
             void_error(f"Function '{name}' did not give a value", line)
         return result
 
-
     void_error(f"Internal error: unknown node type '{kind}'")
 
 def check_rule(node, case, in_state):
