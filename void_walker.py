@@ -429,7 +429,6 @@ def start_reactive_loop():
     if stop_requested:
         return
 
-    #print("Void reactive engine online. Type something and press Enter (empty line to quit)...")
     while True:
         try:
             line = input()
@@ -437,8 +436,6 @@ def start_reactive_loop():
             break
         except KeyboardInterrupt:
             print("\nShutting down Void.")
-            break
-        if line == "":
             break
 
         update_memory("line", line)
@@ -467,6 +464,13 @@ def run_statement(node):
     elif kind == "GiveStatement":
         value = evaluate(node["value"])
         return {"gave": value}
+    elif kind == "WatchBlock":
+        target = node["target"]
+        if target not in current_scope:
+            void_error(f"Undefined variable '{target}' found", node["line"])
+        result =run_watch_cases(node, current_scope[node["target"]])
+        return result
+
     else:
         if kind == "CallNode":
             call_function(node)

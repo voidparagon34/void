@@ -1,3 +1,7 @@
-define f():
-    echo "Hello, World!"
-
+define f(n):
+    watch n:
+        is 1 -> 
+            give "one"
+        is 2 ->
+            give "two"
+echo f(2)
