@@ -252,6 +252,7 @@ def evaluate(node):
         line = node["line"]
         if result is None:
             void_error(f"Function '{name}' did not give a value", line)
+            return None
         return result
 
     void_error(f"Internal error: unknown node type '{kind}'")
@@ -319,11 +320,13 @@ def run_action(action, watch_block):
     if action["type"] == "EchoStatement":
         print(show(evaluate(action["value"])))
     elif action["type"] == "AssignStatement":
-        update_memory(action["name"], evaluate(action["value"]))
+        assign(action["name"], evaluate(action["value"]))
     elif action["type"] == "GoStatement":
         switch_state(watch_block, action["target"])
     elif action["type"] == "StopStatement":
         stop_requested = True
+    elif action["type"] == "GiveStatement":
+        return {"gave": evaluate(action["value"])}
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
 
@@ -332,14 +335,15 @@ def enter_state(watch_block, state):
         if case["pattern_type"] == "on" and case["pattern"] == "enter":
             if not guard_passes(case):
                 continue
-            run_actions(case["actions"], watch_block)
-            break
+            return run_actions(case["actions"], watch_block)
+
 def run_actions(actions, watch_block):
     for action in actions:
+        val = run_action(action, watch_block)
+        if val is not None:
+            return val
         if stop_requested:
             break
-        else:
-            run_action(action, watch_block)
 
 def pattern_matches(case, current_val):
     global current_subject
@@ -359,8 +363,7 @@ def run_watch_cases(watch_block, current_val):
             continue
         if not guard_passes(case):
             continue
-        run_actions(case["actions"], watch_block)
-        break
+        return run_actions(case["actions"], watch_block)
 
 def all_cases(watch_block):
     # Returns a list of all cases in the watch block, including those inside states

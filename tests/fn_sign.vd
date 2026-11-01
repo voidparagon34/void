@@ -1,0 +1,8 @@
+define sign(n):
+    watch n:
+        is < 0 -> give -1
+        is 0 -> give 0
+        is > 0 -> give 1
+echo sign(-5)
+echo sign(0)
+echo sign(8)
