@@ -4,7 +4,7 @@ syntax void "\.vd$"
 color cyan "\<(echo|input)\>"
 
 # Keywords
-color red "\<(go|stop)\>"
+color red "\<(go|stop|define|give)\>"
 
 # Bool
 color brightblue "\<(true|false)\>"

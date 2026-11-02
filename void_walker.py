@@ -7,6 +7,10 @@ from void_parser import parse
 
 #===== Void walker =====
 memory = {}
+functions = {}
+current_scope = memory
+call_depth = 0
+MAX_CALL_DEPTH = 100
 subscriptions = {}
 waiting_names = []
 pending_enters = []
@@ -106,7 +110,40 @@ def is_whole(value):
     else:
         return value.is_integer()
 
+def call_function(node):
+    global current_scope
+    global call_depth
+    name = node["name"]
+    if name not in functions:
+        void_error(f"Unknown function '{name}'", node["line"])
+    func = functions[name]
+    lenarg = len(node["args"])
+    lenpar = len(func["params"])
+    if lenarg != lenpar:
+        void_error(f"Function '{name}' needs {lenpar} arguments but got {lenarg}", node["line"])
+    call_depth += 1
+    if call_depth > MAX_CALL_DEPTH:
+        void_error("Function calls are nested too deeply", node["line"])
+    values = []
+    for item in node["args"]:
+        values.append(evaluate(item))
+    kitchen = dict(zip(func["params"], values))
+    old_scope = current_scope
+    current_scope = kitchen
+    for statement in func["body"]:
+        state = run_statement(statement)
+        if state != None:
+            current_scope = old_scope
+            call_depth = call_depth - 1
+            return state["gave"]
+    current_scope = old_scope
+    call_depth = call_depth - 1
+    return None
+    
+
+
 def evaluate(node):
+    global current_scope
     kind = node["type"]
 
     if kind == "NUMBER":
@@ -117,9 +154,9 @@ def evaluate(node):
         return node["Value"]
     if kind == "NAME":
         name = node["Value"]
-        if name not in memory:
+        if name not in current_scope:
             void_error(f"Undefined variable '{name}' found", node["line"])
-        return memory[name]
+        return current_scope[name]
     if kind == "TemplateNode":
         output = ""
         for part in node["parts"]:
@@ -208,7 +245,15 @@ def evaluate(node):
 
     if kind == "SUBJECT":
         return current_subject
-        
+
+    if kind == "CallNode":
+        result = call_function(node)
+        name = node["name"]
+        line = node["line"]
+        if result is None:
+            void_error(f"Function '{name}' did not give a value", line)
+            return None
+        return result
 
     void_error(f"Internal error: unknown node type '{kind}'")
 
@@ -275,11 +320,13 @@ def run_action(action, watch_block):
     if action["type"] == "EchoStatement":
         print(show(evaluate(action["value"])))
     elif action["type"] == "AssignStatement":
-        update_memory(action["name"], evaluate(action["value"]))
+        assign(action["name"], evaluate(action["value"]))
     elif action["type"] == "GoStatement":
         switch_state(watch_block, action["target"])
     elif action["type"] == "StopStatement":
         stop_requested = True
+    elif action["type"] == "GiveStatement":
+        return {"gave": evaluate(action["value"])}
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
 
@@ -288,14 +335,15 @@ def enter_state(watch_block, state):
         if case["pattern_type"] == "on" and case["pattern"] == "enter":
             if not guard_passes(case):
                 continue
-            run_actions(case["actions"], watch_block)
-            break
+            return run_actions(case["actions"], watch_block)
+
 def run_actions(actions, watch_block):
     for action in actions:
+        val = run_action(action, watch_block)
+        if val is not None:
+            return val
         if stop_requested:
             break
-        else:
-            run_action(action, watch_block)
 
 def pattern_matches(case, current_val):
     global current_subject
@@ -315,8 +363,7 @@ def run_watch_cases(watch_block, current_val):
             continue
         if not guard_passes(case):
             continue
-        run_actions(case["actions"], watch_block)
-        break
+        return run_actions(case["actions"], watch_block)
 
 def all_cases(watch_block):
     # Returns a list of all cases in the watch block, including those inside states
@@ -382,7 +429,6 @@ def start_reactive_loop():
     if stop_requested:
         return
 
-    #print("Void reactive engine online. Type something and press Enter (empty line to quit)...")
     while True:
         try:
             line = input()
@@ -390,8 +436,6 @@ def start_reactive_loop():
             break
         except KeyboardInterrupt:
             print("\nShutting down Void.")
-            break
-        if line == "":
             break
 
         update_memory("line", line)
@@ -405,9 +449,43 @@ def start_reactive_loop():
         if stop_requested:
             break
 
+def assign(name, value):
+    if current_scope is memory:
+        update_memory(name, value)
+    else:
+        current_scope[name] = value
 
+def run_statement(node):
+    kind = node["type"]
+    if kind == "AssignStatement":
+        assign(node["name"], evaluate(node["value"]))
+    elif kind == "EchoStatement":
+        print(show(evaluate(node["value"])))
+    elif kind == "GiveStatement":
+        value = evaluate(node["value"])
+        return {"gave": value}
+    elif kind == "WatchBlock":
+        target = node["target"]
+        if target not in current_scope:
+            void_error(f"Undefined variable '{target}' found", node["line"])
+        result =run_watch_cases(node, current_scope[node["target"]])
+        return result
+
+    else:
+        if kind == "CallNode":
+            call_function(node)
+        else:
+            evaluate(node)
+        
 def run(tree):
     global running_reactions
+    for func in tree:
+        if func["type"] == "FunctionDef":
+            name = func["name"]
+            if func["name"] in functions:
+                void_error(f"Function {name} is already defined", func["line"])
+            else:
+                functions[name] = func
     for node in tree:
         kind = node["type"]
         if kind == "WatchBlock":
@@ -427,8 +505,13 @@ def run(tree):
             update_memory(node["name"], evaluate(node["value"]))
         elif kind == "EchoStatement":
             print(show(evaluate(node["value"])))
+        elif kind == "FunctionDef":
+            pass
         else:
-            evaluate(node)
+            if kind == "CallNode":
+                call_function(node)
+            else:
+                evaluate(node)
     start_reactive_loop()
 
 

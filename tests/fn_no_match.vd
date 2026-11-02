@@ -1,0 +1,4 @@
+define f(n):
+    watch n:
+        is 1 -> give "one"
+echo f(2)

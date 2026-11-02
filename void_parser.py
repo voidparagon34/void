@@ -5,6 +5,7 @@ from void_lexer import KEYWORDS, run_lexer, void_error
 #===== Void Parser =====
 tokens = []
 pos = 0
+in_function = False
 tree = []
 interp_line = None   # line number of the string we are inside while parsing a #( ) hole
 
@@ -106,6 +107,7 @@ def parse(token_list):
 
 def parse_define():
     global pos
+    global in_function
     line = current_line()
     pos += 1
     if not peek().startswith("[NAME "):
@@ -144,11 +146,29 @@ def parse_define():
     while peek() == "[LINE_BREAK]":
         pos += 1
     if not peek().startswith("[INDENT"):
-        parse_error("Expected an indent after function definition")
-    #indent = int(peek()[8:-1])
-    #if int(peek()[8:-1]) != indent:
-     #   parse_error("Inconsistent indentation under the function definition")
-    return parse_error("Function body not yet finished")
+        parse_error("Expected an indent under the function definition")
+    indent = int(peek()[8:-1])
+    body = []
+    in_function = True
+    while True:
+        if int(peek()[8:-1]) != indent:
+            parse_error("Inconsistent indentation under the function definition")
+        pos += 1
+        if peek() == KEYWORDS["define"]:
+            parse_error("Functions cannot be defined inside functions")
+        body.append(parse_statement())
+        j = pos
+        while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
+            j += 1
+        if j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) == indent:
+            pos = j
+        elif j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) > indent:
+            pos = j
+            parse_error("Inconsistent indentation under the function definition")
+        else:
+            break
+    in_function = False
+    return {"type": "FunctionDef", "name": name, "params": parameters, "body": body, "line": line}
 
 def parse_statement():
     global pos
@@ -173,6 +193,16 @@ def parse_statement():
         value = parse_expression()
         end_of_statement()
         return {"type": "EchoStatement", "value": value}
+
+    if token == KEYWORDS["give"]:
+        line = current_line()
+        pos += 1
+        value = parse_expression()
+        end_of_statement()
+        if in_function == False:
+            parse_error("'give' can only be used inside a function")
+        return {"type": "GiveStatement", "value": value, "line": line}
+        
 
     if token == KEYWORDS["watch"]:
         return parse_watch_block()
@@ -281,9 +311,11 @@ def parse_action():
         pos += 1
         end_of_statement()
         return {"type": "StopStatement"}
+    if peek() == KEYWORDS["give"]:
+        return parse_statement()
     if peek() == KEYWORDS["echo"] or (peek().startswith("[NAME ") and peek(1) == "[SYMBOL =]"):
         return parse_statement()
-    parse_error(f"Only 'echo', 'stop', 'go' and assignment can follow '->' for now, found {describe(peek())}")
+    parse_error(f"Only 'echo', 'stop', 'go', 'give' and assignment can follow '->' for now, found {describe(peek())}")
 
 def parse_state(block_indent):
     global pos
@@ -606,8 +638,27 @@ def parse_factor():
         return {"type": "NUMBER", "Value": get_value(token)}
 
     if token.startswith("[NAME "):
+        if peek(1) == "[SYMBOL (]":
+            line = current_line()
+            name = get_value(peek())
+            pos += 2
+            args = []
+            if peek() != "[SYMBOL )]":
+                while True:
+                    args.append(parse_expression())
+                    if peek() == "[SYMBOL ,]":
+                        pos += 1
+                        if peek() == "[SYMBOL )]":
+                            parse_error("Expected an argument after comma")
+                    else:
+                        break
+            if peek() != "[SYMBOL )]":
+                parse_error(f"Missing closing parenthesis after the arguments to {name}")
+            pos += 1
+            return {"type": "CallNode", "name": name, "args": args, "line": line}
+        line = current_line()
         pos += 1
-        return {"type": "NAME", "Value": get_value(token), "line": current_line()}
+        return {"type": "NAME", "Value": get_value(token), "line": line}
 
     if token == KEYWORDS["true"]:
         pos += 1

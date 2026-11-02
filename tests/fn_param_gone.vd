@@ -1,0 +1,4 @@
+define f(n):
+    echo n
+f(1)
+echo n

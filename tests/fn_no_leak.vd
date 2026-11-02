@@ -1,0 +1,4 @@
+define f():
+    y = 1
+f()
+echo y
