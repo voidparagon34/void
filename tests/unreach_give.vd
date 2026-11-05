@@ -1,0 +1,6 @@
+define f(n):
+    watch n:
+        is 1 ->
+            give 1
+            echo "never"
+f(1)

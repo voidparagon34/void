@@ -8,6 +8,7 @@ pos = 0
 in_function = False
 tree = []
 interp_line = None   # line number of the string we are inside while parsing a #( ) hole
+ENDERS = {"GoStatement": "go", "StopStatement": "stop", "GiveStatement": "give"}
 
 COMPARISON_OPS = ["[SYMBOL >]", "[SYMBOL <]", "[SYMBOL >=]", "[SYMBOL <=]",
                   "[SYMBOL ==]", "[SYMBOL !=]"]
@@ -160,6 +161,7 @@ def parse_define():
         j = pos
         while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
             j += 1
+            check_unreachable(body[-1])
         if j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) == indent:
             pos = j
         elif j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) > indent:
@@ -398,6 +400,11 @@ def parse_is_or():
         left = {"type": "LogicNode", "left": left, "operator": "or", "right": right, "line": line}
     return left
 
+def check_unreachable(previous):
+    kind = previous["type"] 
+    if kind in ENDERS:
+        parse_error(f"Unreachable action after '{ENDERS[kind]}'")
+
 def parse_case(rule_indent):
     global pos
     line = current_line()
@@ -446,6 +453,7 @@ def parse_case(rule_indent):
                     ind = int(tokens[j][8:-1])
                     if ind == action_indent:
                         pos = j
+                        check_unreachable(actions[-1])
                     elif ind > rule_indent:
                         pos = j
                         parse_error("Inconsistent indentation in rule actions!")

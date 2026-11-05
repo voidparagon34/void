@@ -1,0 +1,7 @@
+watch input:
+    state a:
+        on.line ->
+            go b
+            echo "never"
+    state b:
+        on.line -> echo "b"
