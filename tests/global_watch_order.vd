@@ -1,0 +1,8 @@
+n = 0
+watch n:
+    is 1 -> echo "n is one"
+define f():
+    global n
+    n = 1
+    echo "inside"
+f()

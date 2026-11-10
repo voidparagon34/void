@@ -28,7 +28,8 @@ KEYWORDS = {
     "false": "[KEYWORD false]",
     "as": "[KEYWORD as]",
     "define": "[KEYWORD define]",
-    "give": "[KEYWORD give]"
+    "give": "[KEYWORD give]",
+    "global": "[KEYWORD global]"
 }
 
 DIGITS = "0123456789"

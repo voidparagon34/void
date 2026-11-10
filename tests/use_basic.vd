@@ -1,0 +1,5 @@
+secret = 7
+define f():
+    global secret
+    give secret + 1
+echo f()
