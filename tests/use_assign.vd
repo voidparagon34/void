@@ -1,5 +1,0 @@
-x = 1
-define f():
-    global x
-    x = 2
-    give x

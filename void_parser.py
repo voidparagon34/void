@@ -151,6 +151,7 @@ def parse_define():
     indent = int(peek()[8:-1])
     body = []
     in_function = True
+    seen_other = False
     while True:
         if int(peek()[8:-1]) != indent:
             parse_error("Inconsistent indentation under the function definition")
@@ -158,6 +159,12 @@ def parse_define():
         if peek() == KEYWORDS["define"]:
             parse_error("Functions cannot be defined inside functions")
         body.append(parse_statement())
+        statement = body[-1]
+        if statement["type"] == "GlobalDecl":
+            if seen_other:
+                parse_error("'global' must come first in a function")
+        else:
+            seen_other = True
         j = pos
         while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
             j += 1
@@ -171,6 +178,25 @@ def parse_define():
             break
     in_function = False
     return {"type": "FunctionDef", "name": name, "params": parameters, "body": body, "line": line}
+
+def parse_global():
+    global pos
+    line = current_line()
+    pos += 1
+    parameters = []
+    while True:
+        if not peek().startswith("[NAME "):
+            parse_error("Expected a name after 'global'")
+        name = get_value(peek())
+        parameters.append(name)
+        pos += 1
+        if peek() == "[SYMBOL ,]":
+            pos += 1
+        else:
+            break
+        end_of_statement()
+    return {"type": "GlobalDecl", "names": parameters, "line": line}
+
 
 def parse_statement():
     global pos
@@ -204,8 +230,13 @@ def parse_statement():
         if in_function == False:
             parse_error("'give' can only be used inside a function")
         return {"type": "GiveStatement", "value": value, "line": line}
-        
 
+    if token == KEYWORDS["global"] and in_function == False:
+        parse_error("'global' can only be used inside a function")
+    else:
+        if token == KEYWORDS["global"]:
+            return parse_global()
+        
     if token == KEYWORDS["watch"]:
         return parse_watch_block()
 

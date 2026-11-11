@@ -1,0 +1,7 @@
+count = 0
+define bump():
+    global count
+    count = count + 1
+bump()
+bump()
+echo count
