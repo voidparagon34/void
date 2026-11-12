@@ -4,7 +4,7 @@
   "displayName": "Void",
   "version": "0.0.1",
   "engines": { "vscode": "^1.70.0" },
-  "icon": "./icons/void.svg",
+  "icon": "./icons/void.png",
   "description": "Void programming language support for Visual Studio Code",
   "contributes": {
     "languages": [{
