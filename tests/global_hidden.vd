@@ -3,4 +3,5 @@ b = 2
 define f():
     global a
     give b
+    
 echo f()

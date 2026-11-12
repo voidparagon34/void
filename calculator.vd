@@ -22,6 +22,7 @@ watch input:
         on.line is add or sub or mul or div -> 
             op = line
             go second
+        on.line is "Q" or "q" -> stop
         on.line -> 
             echo "Error! You can only enter an operator!"
             go op
@@ -31,6 +32,7 @@ watch input:
         on.line where line is num ->
             num2 = line as num
             go result
+        on.line is "Q" or "q" -> stop
         on.line ->
             echo "Please enter a number!"
             go second

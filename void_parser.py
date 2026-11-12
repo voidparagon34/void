@@ -168,11 +168,11 @@ def parse_define():
         j = pos
         while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
             j += 1
-            check_unreachable(body[-1])
         if j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) == indent:
             pos = j
         elif j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) > indent:
             pos = j
+            check_unreachable(body[-1])
             parse_error("Inconsistent indentation under the function definition")
         else:
             break
