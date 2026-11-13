@@ -152,6 +152,7 @@ def parse_define():
     body = []
     in_function = True
     seen_other = False
+    global_names = []
     while True:
         if int(peek()[8:-1]) != indent:
             parse_error("Inconsistent indentation under the function definition")
@@ -163,6 +164,7 @@ def parse_define():
         if statement["type"] == "GlobalDecl":
             if seen_other:
                 parse_error("'global' must come first in a function")
+            global_names.extend(statement["names"])
         else:
             seen_other = True
         j = pos
@@ -170,9 +172,9 @@ def parse_define():
             j += 1
         if j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) == indent:
             pos = j
+            check_unreachable(body[-1])
         elif j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) > indent:
             pos = j
-            check_unreachable(body[-1])
             parse_error("Inconsistent indentation under the function definition")
         else:
             break
@@ -721,5 +723,3 @@ def parse_factor():
         return {"type": "TemplateNode", "parts": parts}
 
     parse_error(f"Expected a value, found {describe(token)}")
-
-
