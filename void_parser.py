@@ -179,25 +179,27 @@ def parse_define():
         else:
             break
     in_function = False
-    return {"type": "FunctionDef", "name": name, "params": parameters, "body": body, "line": line}
+    return {"type": "FunctionDef", "name": name, "params": parameters, "body": body, "globals": global_names, "line": line}
 
 def parse_global():
     global pos
     line = current_line()
     pos += 1
-    parameters = []
+    names = []
     while True:
         if not peek().startswith("[NAME "):
             parse_error("Expected a name after 'global'")
         name = get_value(peek())
-        parameters.append(name)
+        names.append(name)
         pos += 1
         if peek() == "[SYMBOL ,]":
             pos += 1
+            if get_value(peek()) in names:
+                parse_error(f"Global variable {get_value(peek())} has been declared twice")
         else:
             break
-        end_of_statement()
-    return {"type": "GlobalDecl", "names": parameters, "line": line}
+    end_of_statement()
+    return {"type": "GlobalDecl", "names": names, "line": line}
 
 
 def parse_statement():
