@@ -130,17 +130,20 @@ def call_function(node):
     kitchen = dict(zip(func["params"], values))
     old_scope = current_scope
     current_scope = kitchen
+    result = None
     for statement in func["body"]:
-        state = run_statement(statement)
-        if state != None:
-            current_scope = old_scope
-            call_depth = call_depth - 1
-            return state["gave"]
+        outcome = run_statement(statement)
+        if outcome != None:
+            result = outcome["gave"]
+            break
     current_scope = old_scope
     call_depth = call_depth - 1
-    return None
-    
+    return result
 
+def read_variable(name, line):
+    if name not in current_scope:
+        void_error(f"Undefined variable '{name}' found", line)
+    return current_scope[name]
 
 def evaluate(node):
     global current_scope
@@ -154,9 +157,7 @@ def evaluate(node):
         return node["Value"]
     if kind == "NAME":
         name = node["Value"]
-        if name not in current_scope:
-            void_error(f"Undefined variable '{name}' found", node["line"])
-        return current_scope[name]
+        return read_variable(name, node["line"])
     if kind == "TemplateNode":
         output = ""
         for part in node["parts"]:
@@ -466,9 +467,8 @@ def run_statement(node):
         return {"gave": value}
     elif kind == "WatchBlock":
         target = node["target"]
-        if target not in current_scope:
-            void_error(f"Undefined variable '{target}' found", node["line"])
-        result =run_watch_cases(node, current_scope[node["target"]])
+        read_variable(target, node["line"])
+        result = run_watch_cases(node, current_scope[node["target"]])
         return result
 
     else:
