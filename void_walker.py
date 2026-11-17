@@ -9,6 +9,7 @@ from void_parser import parse
 memory = {}
 functions = {}
 current_scope = memory
+current_globals = []
 call_depth = 0
 MAX_CALL_DEPTH = 100
 subscriptions = {}
@@ -111,8 +112,7 @@ def is_whole(value):
         return value.is_integer()
 
 def call_function(node):
-    global current_scope
-    global call_depth
+    global current_scope, call_depth, current_globals
     name = node["name"]
     if name not in functions:
         void_error(f"Unknown function '{name}'", node["line"])
@@ -129,7 +129,9 @@ def call_function(node):
         values.append(evaluate(item))
     kitchen = dict(zip(func["params"], values))
     old_scope = current_scope
+    old_globals = current_globals
     current_scope = kitchen
+    current_globals = func["globals"]
     result = None
     for statement in func["body"]:
         outcome = run_statement(statement)
@@ -137,6 +139,7 @@ def call_function(node):
             result = outcome["gave"]
             break
     current_scope = old_scope
+    current_globals = old_globals
     call_depth = call_depth - 1
     return result
 
