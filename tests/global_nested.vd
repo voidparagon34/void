@@ -1,0 +1,7 @@
+define inner():
+    give 1
+define outer():
+    global a
+    give inner()
+a = 5
+echo outer()

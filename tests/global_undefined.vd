@@ -1,0 +1,4 @@
+define f():
+    global zz
+    give zz
+echo f()

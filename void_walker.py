@@ -144,9 +144,14 @@ def call_function(node):
     return result
 
 def read_variable(name, line):
-    if name not in current_scope:
-        void_error(f"Undefined variable '{name}' found", line)
-    return current_scope[name]
+    if name in current_globals:
+        if name not in memory:
+            void_error(f"Undefined global variable '{name}' found", line)
+        return memory[name]
+    else:
+        if name not in current_scope:
+            void_error(f"Undefined variable '{name}' found", line)
+        return current_scope[name]
 
 def evaluate(node):
     global current_scope
@@ -454,6 +459,9 @@ def start_reactive_loop():
             break
 
 def assign(name, value):
+    if name in current_globals:
+        update_memory(name, value)
+        return
     if current_scope is memory:
         update_memory(name, value)
     else:
@@ -473,7 +481,8 @@ def run_statement(node):
         read_variable(target, node["line"])
         result = run_watch_cases(node, current_scope[node["target"]])
         return result
-
+    elif kind == "GlobalDecl":
+        lazy = kind
     else:
         if kind == "CallNode":
             call_function(node)
