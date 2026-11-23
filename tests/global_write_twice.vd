@@ -1,0 +1,8 @@
+n = 0
+watch n:
+    is 2 -> echo "two"
+define f():
+    global n
+    n = 1
+    n = 2
+f()

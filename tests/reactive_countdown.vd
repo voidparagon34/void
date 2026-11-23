@@ -1,0 +1,5 @@
+n = 3
+watch n:
+    is > 0 ->
+        echo n
+        n = n - 1

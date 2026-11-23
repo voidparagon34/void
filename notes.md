@@ -51,3 +51,5 @@ added more flexible is logic rules
 added is rules for on.line events
 optimized void, decreasing runtime from 3.32s to 2.88
 parse_define header checks without tests yet: missing name, missing (, trailing comma, missing indent, no parameters.
+
+A variable written several times before its watchers run triggers them once, and they see the final value. Reactions run in first-in, first-out order. A name is removed from the queue before its reactions run, so a reaction can queue itself again."

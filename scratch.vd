@@ -1,3 +1,11 @@
+a = 5
+b = 10
+
 define f():
     global a, b
+    a = a - b
     give a
+
+c = f()
+echo c
+

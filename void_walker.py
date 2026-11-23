@@ -112,7 +112,7 @@ def is_whole(value):
         return value.is_integer()
 
 def call_function(node):
-    global current_scope, call_depth, current_globals
+    global current_scope, call_depth, current_globals, running_reactions
     name = node["name"]
     if name not in functions:
         void_error(f"Unknown function '{name}'", node["line"])
@@ -124,6 +124,9 @@ def call_function(node):
     call_depth += 1
     if call_depth > MAX_CALL_DEPTH:
         void_error("Function calls are nested too deeply", node["line"])
+    owns_drain = call_depth == 1 and not running_reactions
+    if owns_drain:
+        running_reactions = True
     values = []
     for item in node["args"]:
         values.append(evaluate(item))
@@ -141,6 +144,8 @@ def call_function(node):
     current_scope = old_scope
     current_globals = old_globals
     call_depth = call_depth - 1
+    if owns_drain:
+        drain_queue()
     return result
 
 def read_variable(name, line):
@@ -400,8 +405,8 @@ def drain_queue():
     while waiting_names != [] or pending_enters != []:
         counter += 1
         if waiting_names != []:
-            trigger_reactions(waiting_names[0])
-            del(waiting_names[0])
+            name = waiting_names.pop(0)
+            trigger_reactions(name)
         elif pending_enters != []:
             ent = pending_enters.pop(0)
             enter_state(ent[0], ent[1])
@@ -414,7 +419,8 @@ def update_memory(name, value):
     global running_reactions
     memory[name] = value
     if running_reactions:
-        waiting_names.append(name)
+        if name not in waiting_names:
+            waiting_names.append(name)
         return
 
     else:
