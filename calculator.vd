@@ -5,6 +5,14 @@ sub = "-"
 mul = "*"
 div = "/"
 
+define calc(num1, num2, op):
+    watch op:
+        is add -> echo "The answer is #(num1 + num2)"
+        is sub -> echo "The answer is #(num1 - num2)"
+        is mul -> echo "The answer is #(num1 * num2)"
+        is div where num2 != 0 -> echo "The answer is #(num1 / num2)"
+        is div -> echo "Error! Division by zero is not allowed!"
+
 watch input:
     state first:
         on.enter -> echo "Enter the first number, or enter 'q' to quit!"
@@ -38,18 +46,6 @@ watch input:
             go second
 
     state result:
-        on.enter where op == add -> 
-            echo "The answer is #(num1 + num2)"
-            go first
-        on.enter where op == sub -> 
-            echo "The answer is #(num1 - num2)"
-            go first
-        on.enter where op == mul -> 
-            echo "The answer is #(num1 * num2)"
-            go first
-        on.enter where op == div and num2 != 0 -> 
-            echo "The answer is #(num1 / num2)"
-            go first
-        on.enter where op == div and num2 == 0 -> 
-            echo "ERROR! Division by zero is not allowed!"
+        on.enter ->
+            calc(num1, num2, op)
             go first
