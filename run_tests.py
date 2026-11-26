@@ -32,7 +32,6 @@ for test in tests:
             failed += 1
             continue
         if result.stdout.strip() == expected.strip():
-            print (f"{test} PASS!")
             passed += 1
         else:
             print (f"{test} FAIL!")

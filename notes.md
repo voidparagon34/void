@@ -53,3 +53,14 @@ optimized void, decreasing runtime from 3.32s to 2.88
 parse_define header checks without tests yet: missing name, missing (, trailing comma, missing indent, no parameters.
 
 A variable written several times before its watchers run triggers them once, and they see the final value. Reactions run in first-in, first-out order. A name is removed from the queue before its reactions run, so a reaction can queue itself again."
+
+v1
+*Implementation plans*
+1. Lists
+2. text operations
+3. Files
+4. modules
+5. Public face
+
+Each number done means the implementation works, and the program runs perfectly
+

@@ -2,10 +2,10 @@ a = 5
 b = 10
 
 define f():
-    global a, b
+    global a
+    b = 5
     a = a - b
     give a
 
-c = f()
-echo c
+echo f()
 
