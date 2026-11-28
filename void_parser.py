@@ -679,7 +679,7 @@ def parse_cast():
     return val
 
 
-def parse_factor():
+def parse_primary():
     global pos
     token = peek()
 
@@ -731,4 +731,35 @@ def parse_factor():
         pos += 1
         return {"type": "TemplateNode", "parts": parts}
 
+    if token == "[SYMBOL []":
+        line = current_line()
+        pos += 1
+        items = []
+        if peek() != "[SYMBOL ]]":
+            while True:
+                items.append(parse_expression())
+                if peek() == "[SYMBOL ,]":
+                    pos += 1
+                    if peek() == "[SYMBOL ]]":
+                        parse_error("Expected a value after the comma")
+                else:
+                    break
+        if peek() != "[SYMBOL ]]":
+            parse_error("Missing closing bracket ']'")
+        pos += 1
+        return {"type": "ListNode", "items": items, "line": line}
+
     parse_error(f"Expected a value, found {describe(token)}")
+
+def parse_factor():
+    global pos
+    node = parse_primary()
+    while peek() == "[SYMBOL []":
+        line = current_line()
+        pos += 1
+        index = parse_expression()
+        if peek() != "[SYMBOL ]]":
+            parse_error("Missing closing bracket ']'")
+        pos += 1
+        node = {"type": "IndexNode", "target": node, "index": index, "line": line}
+    return node

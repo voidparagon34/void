@@ -1,11 +1,4 @@
-a = 5
-b = 10
-
-define f():
-    global a
-    b = 5
-    a = a - b
-    give a
-
-echo f()
-
+list = [17, 18, 19, 20]
+watch input:
+    on.line where line as num in list -> echo "Hello"
+    on.line -> echo "Unidentified"

@@ -269,6 +269,23 @@ def evaluate(node):
             return None
         return result
 
+    if kind == "ListNode":
+        items = node["items"]
+        return [evaluate(item) for item in items]
+
+    if kind == "IndexNode":
+        line = node["line"]
+        target = evaluate(node["target"])
+        index = evaluate(node["index"])
+        if not isinstance(target, list):
+            void_error("Cannot index a number", line)
+        if not is_whole(index):
+            void_error("A list index must be a whole number", line)
+        length = len(target)
+        if index < 0 or index >= length:
+            void_error(f"Index {index} is out of range for a list of size {length}", line)
+        return target[index]
+
     void_error(f"Internal error: unknown node type '{kind}'")
 
 def check_rule(node, case, in_state):
