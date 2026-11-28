@@ -8,11 +8,11 @@ div = "/"
 define calc(num1, num2, op):
     global add, sub, mul, div
     watch op:
-        is add -> give "The answer is #(num1 + num2)"
-        is sub -> give "The answer is #(num1 - num2)"
-        is mul -> give "The answer is #(num1 * num2)"
-        is div where num2 != 0 -> give "The answer is #(num1 / num2)"
-        is div -> give "Error! Division by zero is not allowed!"
+        is add -> echo "The answer is #(num1 + num2)"
+        is sub -> echo "The answer is #(num1 - num2)"
+        is mul -> echo "The answer is #(num1 * num2)"
+        is div where num2 != 0 -> echo "The answer is #(num1 / num2)"
+        is div -> echo "Error! Division by zero is not allowed!"
 
 watch input:
     state first:
@@ -48,6 +48,5 @@ watch input:
 
     state result:
         on.enter ->
-            result = calc(num1, num2, op)
-            echo result
+            calc(num1, num2, op)
             go first

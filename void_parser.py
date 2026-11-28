@@ -159,6 +159,10 @@ def parse_define():
         pos += 1
         if peek() == KEYWORDS["define"]:
             parse_error("Functions cannot be defined inside functions")
+        elif peek() == KEYWORDS["state"]:
+            parse_error("States are not allowed inside a function")
+        elif peek() == KEYWORDS["go"]:
+            parse_error("'go' is not allowed inside a function")
         body.append(parse_statement())
         statement = body[-1]
         if statement["type"] == "GlobalDecl":
@@ -352,7 +356,10 @@ def parse_action():
         return parse_statement()
     if peek() == KEYWORDS["echo"] or (peek().startswith("[NAME ") and peek(1) == "[SYMBOL =]"):
         return parse_statement()
-    parse_error(f"Only 'echo', 'stop', 'go', 'give' and assignment can follow '->' for now, found {describe(peek())}")
+    if peek().startswith("[NAME ") and peek(1) == "[SYMBOL (]":
+        return parse_expression()
+
+    parse_error(f"Only 'echo', 'stop', 'go', 'give', assignment and function calls can follow '->' for now, found {describe(peek())}")
 
 def parse_state(block_indent):
     global pos

@@ -341,6 +341,8 @@ def run_action(action, watch_block):
         stop_requested = True
     elif action["type"] == "GiveStatement":
         return {"gave": evaluate(action["value"])}
+    elif action["type"] == "CallNode":
+        call_function(action)
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
 
