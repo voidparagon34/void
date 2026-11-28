@@ -29,6 +29,8 @@ def type_name(value):
         return "true/false"
     if is_number(value):
         return "number"
+    if isinstance(value, list):
+        return "list"
     return "text"
 
 
@@ -39,6 +41,12 @@ def show(value):
     if isinstance(value, float):             
         return format(value, ".15g")
         
+    if isinstance(value, list):
+        items = []
+        for item in value:
+            items.append(show(item))
+        return f"[{', '.join(items)}]"
+
     return str(value)                    
 
 def evaluate_math(node):
@@ -503,8 +511,8 @@ def run_statement(node):
         return {"gave": value}
     elif kind == "WatchBlock":
         target = node["target"]
-        read_variable(target, node["line"])
-        result = run_watch_cases(node, current_scope[node["target"]])
+        value = read_variable(target, node["line"])
+        result = run_watch_cases(node, value)
         return result
     elif kind == "GlobalDecl":
         lazy = kind
