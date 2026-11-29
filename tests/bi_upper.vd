@@ -1,0 +1,2 @@
+echo upper("abc")
+echo trim("  hi ")
