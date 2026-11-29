@@ -33,7 +33,8 @@ KEYWORDS = {
     "append": "[KEYWORD append]",
     "remove": "[KEYWORD remove]",
     "at": "[KEYWORD at]",
-    "from": "[KEYWORD from]"
+    "from": "[KEYWORD from]",
+    "each": "[KEYWORD each]"
 }
 
 DIGITS = "0123456789"

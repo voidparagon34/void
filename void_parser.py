@@ -257,7 +257,54 @@ def parse_statement():
     
     if token == KEYWORDS["remove"]:
         return parse_remove_statement()
-    
+
+    if token == KEYWORDS["each"]:
+        line = current_line()
+        pos += 1
+        if not peek().startswith("[NAME "):
+            parse_error("Expected a name after 'each'")
+        name = get_value(peek())
+        pos += 1
+        if peek() != KEYWORDS["in"]:
+            parse_error("Expected 'in' after name")
+        pos += 1
+        expr = parse_expression()
+        if peek() != "[SYMBOL :]":
+            parse_error("Missing colon after each loop")
+        pos += 1
+        if peek() != "[LINE_BREAK]":
+            parse_error("Missing line break after each loop")
+        pos += 1
+        while peek() == "[LINE_BREAK]":
+            pos += 1
+        if not peek().startswith("[INDENT"):
+            parse_error("Expected an indent under the each loop")
+        indent = int(peek()[8:-1])
+        body = []
+        while True:
+            if int(peek()[8:-1]) != indent:
+                parse_error("Inconsistent indentation under the each loop")
+            pos += 1
+            if peek() == KEYWORDS["define"]:
+                parse_error("Functions cannot be defined inside each loops")
+            elif peek() == KEYWORDS["state"]:
+                parse_error("States are not allowed inside an each loop")
+            elif peek() == KEYWORDS["go"]:
+                parse_error("'go' is not allowed inside an each loop")
+            body.append(parse_statement())
+            j = pos
+            while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
+                j += 1
+            if j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) == indent:
+                pos = j
+                check_unreachable(body[-1])
+            elif j < len(tokens) and tokens[j].startswith("[INDENT") and int(tokens[j][8:-1]) > indent:
+                pos = j
+                parse_error("Inconsistent indentation under the each loop")
+            else:
+                break
+        return {"type": "EachStatement", "var": name, "list": expr, "body": body, "line": line}
+
     value = parse_expression()
     if peek() == "[SYMBOL =]" and value["type"] == "IndexNode":
         line = current_line()
@@ -270,7 +317,7 @@ def parse_statement():
             parse_error("Can only assign into a list variable", line)
         end_of_statement()
         return {"type": "IndexAssign", "target": value, "value": right, "line": line}
-    
+
     end_of_statement()
     return value
 

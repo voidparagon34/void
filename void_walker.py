@@ -20,6 +20,15 @@ running_reactions = False
 stop_requested = False
 current_subject = None
 
+def builtin_size(args, line):
+    if len(args) != 1:
+        void_error("size needs 1 argument", line)
+    val = args[0]
+    if isinstance(val, (list, str)):
+        return len(val)
+    void_error(f"Cannot take the size of {type_name(val)}", line)
+
+BUILTINS = {"size": builtin_size}
 
 def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
@@ -50,15 +59,23 @@ def show(value):
 
     return str(value)                    
 
+def void_equal(a, b):
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return False
+        return all(void_equal(x, y) for x, y in zip(a, b))
+    return type_name(a) == type_name(b) and a == b
+
+
 def evaluate_math(node):
     op = node["operator"]
     left = evaluate(node["left"])
     right = evaluate(node["right"])
 
     if op == "==":
-        return type_name(left) == type_name(right) and left == right
+        return void_equal(left, right)
     if op == "!=":
-        return not (type_name(left) == type_name(right) and left == right)
+        return not void_equal(left, right)
 
     if op == "+":
         if is_number(left) and is_number(right):
@@ -123,6 +140,10 @@ def is_whole(value):
 def call_function(node):
     global current_scope, call_depth, current_globals, running_reactions
     name = node["name"]
+    line = node["line"]
+    if name in BUILTINS:
+        args = [evaluate(arg) for arg in node["args"]]
+        return BUILTINS[name](args, line)
     if name not in functions:
         void_error(f"Unknown function '{name}'", node["line"])
     func = functions[name]
@@ -293,14 +314,12 @@ def evaluate(node):
     if kind == "InTest":
         left = evaluate(node["left"])
         right = evaluate(node["right"])
-        if not isinstance(left, str) or not isinstance(right, str):
-            if node["negated"] == False:
-                void_error(f"Cannot use 'in' on {type_name(left)} and {type_name(right)}", node["line"])
-            else:
-                void_error(f"Cannot use 'not in' on {type_name(left)} and {type_name(right)}", node["line"])
-        answer = False
-        if left != "" and left in right:
-            answer = True
+        if isinstance(right, list):
+            answer = any(void_equal(left, item) for item in right)
+        elif isinstance(left, str) and isinstance(right, str):
+            answer = (left != "" and left in right)
+        else:
+            void_error(f"Cannot use 'in' on {type_name(left)} and {type_name(right)}", node["line"])
         if node["negated"]:
             return not answer
         return answer
@@ -574,6 +593,25 @@ def assign(name, value):
     else:
         current_scope[name] = value
 
+def run_each(node):
+    line = node["line"]
+    ls = evaluate(node["list"])
+    var = node["var"]
+    body = node["body"]
+    if not isinstance(ls, list):
+        void_error("Cannot loop over a number", line)
+    for item in list(ls):
+        if stop_requested:
+            break
+        assign(var, item)
+        for stmt in body:
+            if stop_requested:
+                break
+            result = run_statement(stmt)
+            if isinstance(result, dict) and "gave" in result:
+                return result
+
+
 def run_statement(node):
     kind = node["type"]
     if kind == "AssignStatement":
@@ -596,7 +634,8 @@ def run_statement(node):
         run_append_statement(node)
     elif node["type"] == "RemoveStatement":
         run_remove_statement(node)
-
+    elif node["type"] == "EachStatement":
+        return run_each(node)
 
     else:
         if kind == "CallNode":
@@ -608,6 +647,8 @@ def run(tree):
     global running_reactions
     for func in tree:
         if func["type"] == "FunctionDef":
+            if func["name"] in BUILTINS:
+                void_error(f"'{func_name}' is a built-in function", node["line"])
             name = func["name"]
             if func["name"] in functions:
                 void_error(f"Function {name} is already defined", func["line"])
@@ -641,7 +682,8 @@ def run(tree):
             run_append_statement(node)
         elif node["type"] == "RemoveStatement":
             run_remove_statement(node)
-
+        elif node["type"] == "EachStatement":
+            run_each(node)
 
         else:
             if kind == "CallNode":
