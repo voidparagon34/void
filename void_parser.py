@@ -1,3 +1,4 @@
+from curses import error
 import token
 
 from void_lexer import KEYWORDS, run_lexer, void_error
@@ -250,8 +251,26 @@ def parse_statement():
 
     if token == KEYWORDS["define"]:
         return parse_define()
+
+    if token == KEYWORDS["append"]:
+        return parse_append_statement()
+    
+    if token == KEYWORDS["remove"]:
+        return parse_remove_statement()
     
     value = parse_expression()
+    if peek() == "[SYMBOL =]" and value["type"] == "IndexNode":
+        line = current_line()
+        pos += 1
+        right = parse_expression()
+        curr = value
+        while curr["type"] == "IndexNode":
+            curr = curr["target"]
+        if curr["type"] != "NAME":
+            parse_error("Can only assign into a list variable", line)
+        end_of_statement()
+        return {"type": "IndexAssign", "target": value, "value": right, "line": line}
+    
     end_of_statement()
     return value
 
@@ -337,6 +356,38 @@ def parse_event_name():
         pos += 1
     return ".".join(parts)
 
+def parse_append_statement():
+    global pos
+    line = current_line()
+    pos += 1
+    value = parse_expression()
+    if peek() != KEYWORDS["to"]:
+        parse_error(f"Expected 'to' after 'append {describe(value)}', found {describe(peek())}")
+    pos += 1
+    if not peek().startswith("[NAME "):
+        parse_error(f"Expected a list name after 'to', found {describe(peek())}")
+    name = get_value(peek())
+    pos += 1
+    end_of_statement()
+    return {"type": "AppendStatement", "value": value, "name": name, "line": line}
+
+def parse_remove_statement():
+    global pos
+    line = current_line()
+    pos += 1
+    if peek() != KEYWORDS["at"]:
+        parse_error(f"Expected 'at' after 'remove', found {describe(peek())}")
+    pos += 1
+    index = parse_expression()
+    if peek() != KEYWORDS["from"]:
+        parse_error(f"Expected 'from' after the index, found {describe(peek())}")
+    pos += 1
+    if not peek().startswith("[NAME "):
+        parse_error(f"Expected a list name after 'from', found {describe(peek())}")
+    name = get_value(peek())
+    pos += 1
+    end_of_statement()
+    return {"type": "RemoveStatement", "index": index, "name": name, "line": line}
 
 def parse_action():
     global pos
@@ -356,8 +407,14 @@ def parse_action():
         return parse_statement()
     if peek() == KEYWORDS["echo"] or (peek().startswith("[NAME ") and peek(1) == "[SYMBOL =]"):
         return parse_statement()
+    if peek() == KEYWORDS["append"]:
+        return parse_append_statement()
+    if peek() == KEYWORDS["remove"]:
+        return parse_remove_statement()
     if peek().startswith("[NAME ") and peek(1) == "[SYMBOL (]":
         return parse_expression()
+    if peek().startswith("[NAME ") and peek(1) == "[SYMBOL []":
+        return parse_statement()
 
     parse_error(f"Only 'echo', 'stop', 'go', 'give', assignment and function calls can follow '->' for now, found {describe(peek())}")
 

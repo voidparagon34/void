@@ -1,3 +1,4 @@
+from platform import node
 import random
 import os
 import sys
@@ -138,6 +139,7 @@ def call_function(node):
     values = []
     for item in node["args"]:
         values.append(evaluate(item))
+    values = [copy_value(v) for v in values]
     kitchen = dict(zip(func["params"], values))
     old_scope = current_scope
     old_globals = current_globals
@@ -155,6 +157,44 @@ def call_function(node):
     if owns_drain:
         drain_queue()
     return result
+
+def copy_value(v):
+    if isinstance(v, list):
+        return [copy_value(item) for item in v]
+    return v
+
+def run_index_assign(node):
+    line = node["line"]
+    target = node["target"]
+    index = []
+    while target["type"] == "IndexNode":
+        index.append(target["index"])
+        target = target["target"]
+    root = target["Value"]
+    index.reverse()
+    the_list = read_variable(root, line)
+    current = the_list
+    for i in range(len(index) - 1):
+        idx = index[i]
+        if not isinstance(current, list):
+            void_error(f"Cannot index a number", line)
+        idx = evaluate(idx)
+        if not is_whole(idx):
+            void_error(f"A list index must be a whole number", line)
+        idx = int(idx)
+        if idx < 0 or idx >= len(current):
+            void_error(f"Index {idx} is out of range for a list of size {len(current)}", line)
+        current = current[idx]
+    if not isinstance(current, list):
+        void_error(f"Cannot index a number", line)
+    last_index = evaluate(index[-1])
+    if not is_whole(last_index):
+        void_error(f"A list index must be a whole number", line)
+    last_index = int(last_index)
+    if last_index < 0 or last_index >= len(current):
+        void_error(f"Index {last_index} is out of range for a list of size {len(current)}", line)
+    current[last_index] = copy_value(evaluate(node["value"]))
+    assign(root, the_list)
 
 def read_variable(name, line):
     if name in current_globals:
@@ -368,6 +408,14 @@ def run_action(action, watch_block):
         return {"gave": evaluate(action["value"])}
     elif action["type"] == "CallNode":
         call_function(action)
+    elif action["type"] == "IndexAssign":
+        run_index_assign(action)
+    elif action["type"] == "AppendStatement":
+        run_append_statement(action)
+    elif action["type"] == "RemoveStatement":
+        run_remove_statement(action)
+
+
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
 
@@ -385,6 +433,31 @@ def run_actions(actions, watch_block):
             return val
         if stop_requested:
             break
+
+def run_append_statement(node):
+    line = node["line"]
+    name = node["name"]
+    the_list = read_variable(name, line)
+    if not isinstance(the_list, list):
+        void_error(f"Cannot append to a number", line)
+    value = evaluate(node["value"])
+    the_list.append(copy_value(value))
+    assign(name, the_list)
+
+def run_remove_statement(node):
+    line = node["line"]
+    name = node["name"]
+    the_list = read_variable(name, line)
+    if not isinstance(the_list, list):
+        void_error(f"Cannot remove from a number", line)
+    index = evaluate(node["index"])
+    if not is_whole(index):
+        void_error(f"A list index must be a whole number", line)
+    index = int(index)
+    if index < 0 or index >= len(the_list):
+        void_error(f"Index {index} is out of range for a list of size {len(the_list)}", line)
+    the_list.pop(index)
+    assign(name, the_list)
 
 def pattern_matches(case, current_val):
     global current_subject
@@ -492,6 +565,7 @@ def start_reactive_loop():
             break
 
 def assign(name, value):
+    value = copy_value(value)
     if name in current_globals:
         update_memory(name, value)
         return
@@ -516,6 +590,14 @@ def run_statement(node):
         return result
     elif kind == "GlobalDecl":
         lazy = kind
+    elif node["type"] == "IndexAssign":
+        run_index_assign(node)
+    elif node["type"] == "AppendStatement":
+        run_append_statement(node)
+    elif node["type"] == "RemoveStatement":
+        run_remove_statement(node)
+
+
     else:
         if kind == "CallNode":
             call_function(node)
@@ -547,11 +629,20 @@ def run(tree):
                 run_watch_cases(node, memory[node["target"]])
                 drain_queue()
         elif kind == "AssignStatement":
-            update_memory(node["name"], evaluate(node["value"]))
+            value = copy_value(evaluate(node["value"]))
+            update_memory(node["name"], value)
         elif kind == "EchoStatement":
             print(show(evaluate(node["value"])))
         elif kind == "FunctionDef":
             pass
+        elif node["type"] == "IndexAssign":
+            run_index_assign(node)
+        elif node["type"] == "AppendStatement":
+            run_append_statement(node)
+        elif node["type"] == "RemoveStatement":
+            run_remove_statement(node)
+
+
         else:
             if kind == "CallNode":
                 call_function(node)

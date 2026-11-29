@@ -29,7 +29,11 @@ KEYWORDS = {
     "as": "[KEYWORD as]",
     "define": "[KEYWORD define]",
     "give": "[KEYWORD give]",
-    "global": "[KEYWORD global]"
+    "global": "[KEYWORD global]",
+    "append": "[KEYWORD append]",
+    "remove": "[KEYWORD remove]",
+    "at": "[KEYWORD at]",
+    "from": "[KEYWORD from]"
 }
 
 DIGITS = "0123456789"
