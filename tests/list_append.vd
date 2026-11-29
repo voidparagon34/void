@@ -1,0 +1,4 @@
+l = []
+append 1 to l
+append "x" to l
+echo l

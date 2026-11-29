@@ -1,0 +1,2 @@
+write_file("tests/tmp_c.txt", "x\ny")
+echo size(read_lines("tests/tmp_c.txt"))

@@ -1,0 +1,2 @@
+echo size([4, 5, 6])
+echo size("abc")
