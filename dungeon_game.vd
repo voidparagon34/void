@@ -78,10 +78,13 @@ define calc_damage():
     watch total:
         is total where has_bonus -> 
             total = total + 10
-        is total where not has_bonus ->
             base = random 5 to 10
             bonus = level * 3
             total = base + bonus
+            give total
+        is total where not has_bonus ->
+            base = random 5 to 10
+            total = base + level
             give total
 
 // Start a fight - sets enemy stats
