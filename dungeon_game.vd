@@ -38,20 +38,21 @@ define gain_xp(amount):
     xp = xp + amount
     echo "You gained #(amount) XP! Total XP: #(xp)"
     watch xp:
-        is 100 where level is 1 -> 
+        is 100 where level == 1 -> 
             level = 2
             max_hp = 130
             hp = max_hp
             echo "LEVEL UP! You are now level 2! HP fully restored!"
-        is 250 where level is 2 -> 
+        is 250 where level == 2 -> 
             level = 3
             max_hp = 170
             hp = max_hp
             echo "LEVEL UP! You are now level 3! HP fully restored!"
-    give xp
+            give xp
 
 // Show inventory with each loop + index
 define show_inventory():
+    global inventory, gold, hp, max_hp, level, xp, has_sword, has_key
     echo "--- INVENTORY (#(size(inventory)) items) ---"
     echo "Gold: #(gold) | HP: #(hp) / #(max_hp) | Level: #(level) | XP: #(xp)"
     echo "Sword: #(has_sword) | Key: #(has_key)"
@@ -65,19 +66,23 @@ define use_potion():
     found = false
     idx = 0
     each item in inventory:
-        if_found = item is "potion"
+        if_found = item == "potion"
         // placeholder - real check below in watch
     give true
 
 // Calculate damage - uses random, global, give
 define calc_damage():
     global has_sword, level
-    base = random 10 to 5
-    bonus = level * 3
-    total = base + bonus
-    has_bonus = has_sword is true
-    total = total + 10 where has_bonus
-    give total
+    total = 0
+    has_bonus = has_sword == true
+    watch total:
+        is total where has_bonus -> 
+            total = total + 10
+        is total where not has_bonus ->
+            base = random 5 to 10
+            bonus = level * 3
+            total = base + bonus
+            give total
 
 // Start a fight - sets enemy stats
 define start_fight(kind):
@@ -89,20 +94,24 @@ define start_fight(kind):
             enemy_max = 30
             enemy_gold = 25
             enemy_xp = 40
+            echo "A wild #(enemy) appears! HP: #(enemy_hp)"
+            give enemy_hp
         is "orc" -> 
             enemy = "Orc"
             enemy_hp = 60
             enemy_max = 60
             enemy_gold = 50
             enemy_xp = 80
+            echo "A wild #(enemy) appears! HP: #(enemy_hp)"
+            give enemy_hp
         is "dragon" -> 
             enemy = "DRAGON BOSS"
             enemy_hp = 120
             enemy_max = 120
             enemy_gold = 200
             enemy_xp = 200
-    echo "A wild #(enemy) appears! HP: #(enemy_hp)"
-    give enemy_hp
+            echo "A wild #(enemy) appears! HP: #(enemy_hp)"
+            give enemy_hp
 
 // ===== REACTIVE WATCHES - these fire automatically on assign =====
 
@@ -112,7 +121,7 @@ watch hp:
 
 // Gold watch - rich message
 watch gold:
-    is 200 where won is false -> echo "You are rich! 200+ gold!"
+    is 200 where won == false -> echo "You are rich! 200+ gold!"
 
 // Level watch
 watch level:
@@ -144,7 +153,7 @@ watch input:
         on.line is "heal" where "potion" in inventory and hp < max_hp -> 
             echo "You drink a potion..."
             remove at 0 from inventory
-            heal_amt = random 30 + 20
+            heal_amt = random 20 to 30
             hp = hp + heal_amt
             echo "Healed +#(heal_amt) HP! Now #(hp) / #(max_hp)"
             go town
@@ -183,25 +192,25 @@ watch input:
 
     state buy_check:
         on.enter -> echo "Confirm? Type 'yes' to buy #(target)"
-        on.line is "yes" where gold >= prices[choice as num] and target is "sword" -> 
+        on.line is "yes" where gold >= prices[choice as num] and target == "sword" -> 
             gold = gold - prices[choice as num]
             has_sword = true
             append "sword" to inventory
             echo "You bought a SWORD! Damage +10!"
             go shop
-        on.line is "yes" where gold >= prices[choice as num] and target is "shield" -> 
+        on.line is "yes" where gold >= prices[choice as num] and target == "shield" -> 
             gold = gold - prices[choice as num]
             max_hp = max_hp + 30
             hp = hp + 30
             append "shield" to inventory
             echo "You bought a SHIELD! Max HP +30!"
             go shop
-        on.line is "yes" where gold >= prices[choice as num] and target is "potion" -> 
+        on.line is "yes" where gold >= prices[choice as num] and target == "potion" -> 
             gold = gold - prices[choice as num]
             append "potion" to inventory
             echo "You bought a POTION!"
             go shop
-        on.line is "yes" where gold >= prices[choice as num] and target is "key" -> 
+        on.line is "yes" where gold >= prices[choice as num] and target == "key" -> 
             gold = gold - prices[choice as num]
             has_key = true
             append "key" to inventory
@@ -226,10 +235,10 @@ watch input:
         on.line is "orc" -> 
             start_fight("orc")
             go battle
-        on.line is "dragon" where has_key is true -> 
+        on.line is "dragon" where has_key == true -> 
             start_fight("dragon")
             go battle
-        on.line is "dragon" where has_key is false -> 
+        on.line is "dragon" where has_key == false -> 
             echo "Locked! You need the DRAGON KEY from the shop."
             go dungeon
         on.line is "back" -> go town
@@ -247,14 +256,14 @@ watch input:
             go battle_check
         on.line is "potion" where "potion" in inventory -> 
             remove at 0 from inventory
-            heal_amt = random 30 to 20
+            heal_amt = random 20 to 30
             hp = hp + heal_amt
             echo "You healed +#(heal_amt)! HP: #(hp)"
             go enemy_turn
         on.line is "potion" -> 
             echo "No potions left!"
             go battle
-        on.line is "run" where enemy is not "DRAGON BOSS" -> 
+        on.line is "run" where enemy != "DRAGON BOSS" -> 
             echo "You ran away!"
             go town
         on.line is "run" -> 
@@ -277,7 +286,7 @@ watch input:
 
     state enemy_turn:
         on.enter -> 
-            dmg = random 15 to 5
+            dmg = random 5 to 15
             hp = hp - dmg
             echo "#(enemy) hits you for #(dmg)! Your HP: #(hp)"
             go battle_check2
@@ -295,7 +304,7 @@ watch input:
 
     state victory_check:
         on.enter -> echo "Victory check..."
-        on.line where enemy is "DRAGON BOSS" -> 
+        on.line where enemy == "DRAGON BOSS" -> 
             won = true
             echo "YOU KILLED THE DRAGON! YOU WIN THE GAME!"
             go win
