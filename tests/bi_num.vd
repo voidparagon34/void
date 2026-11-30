@@ -1,0 +1,5 @@
+echo abs(-3)
+echo round(2.5)
+echo floor(2.9)
+echo min(3, 1)
+echo max(3, 1)

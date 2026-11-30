@@ -270,6 +270,9 @@ def parse_statement():
             parse_error("Can only assign into a list variable", line)
         end_of_statement()
         return {"type": "IndexAssign", "target": value, "value": right, "line": line}
+
+    if token == KEYWORDS["each"]:
+        
     
     end_of_statement()
     return value

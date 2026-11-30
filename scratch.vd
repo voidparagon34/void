@@ -1,5 +1,8 @@
-l = []
-watch l:
-    is [1] -> echo "one"
+define first_big(l):
+    each n in l:
+        watch n:
+            is > 10 -> give n
 
-append 1 to l
+list = [3, 12, 5]
+
+echo first_big(list)
