@@ -38,17 +38,17 @@ define gain_xp(amount):
     xp = xp + amount
     echo "You gained #(amount) XP! Total XP: #(xp)"
     watch xp:
-        is 100 where level == 1 -> 
+        is 100 where level is 1 -> 
             level = 2
             max_hp = 130
             hp = max_hp
             echo "LEVEL UP! You are now level 2! HP fully restored!"
-        is 250 where level == 2 -> 
+        is 250 where level is 2 -> 
             level = 3
             max_hp = 170
             hp = max_hp
             echo "LEVEL UP! You are now level 3! HP fully restored!"
-            give xp
+    give xp
 
 // Show inventory with each loop + index
 define show_inventory():
