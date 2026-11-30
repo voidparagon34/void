@@ -319,7 +319,8 @@ def evaluate(node):
         elif isinstance(left, str) and isinstance(right, str):
             answer = (left != "" and left in right)
         else:
-            void_error(f"Cannot use 'in' on {type_name(left)} and {type_name(right)}", node["line"])
+            op_name = "not in" if node["negated"] else "in"
+            void_error(f"Cannot use '{op_name}' on {type_name(left)} and {type_name(right)}", node["line"])
         if node["negated"]:
             return not answer
         return answer
@@ -647,8 +648,9 @@ def run(tree):
     global running_reactions
     for func in tree:
         if func["type"] == "FunctionDef":
+            func_name = func["name"]
             if func["name"] in BUILTINS:
-                void_error(f"'{func_name}' is a built-in function", node["line"])
+                void_error(f"'{func_name}' is a built-in function", func["line"])
             name = func["name"]
             if func["name"] in functions:
                 void_error(f"Function {name} is already defined", func["line"])

@@ -1,0 +1,326 @@
+// ===== VOID QUEST - The most complex game Void can build right now =====
+// Text RPG: explore, fight, shop, level up, inventory, boss, win / lose
+
+// ===== GLOBAL STATE =====
+hp = 100
+max_hp = 100
+gold = 50
+xp = 0
+level = 1
+alive = true
+has_key = false
+has_sword = false
+won = false
+enemy = "none"
+enemy_hp = 0
+enemy_max = 0
+enemy_gold = 0
+enemy_xp = 0
+dmg = 0
+roll = 0
+heal_amt = 0
+inventory = ["potion", "potion"]
+shop_items = ["sword", "shield", "potion", "key"]
+prices = [80, 60, 20, 100]
+choice = ""
+target = ""
+
+// ===== FUNCTIONS =====
+
+// Roll a die: give 1 to sides
+define roll_dice(sides):
+    r = random sides to 1
+    give r
+
+// Add XP and level up if enough
+define gain_xp(amount):
+    global xp, level, max_hp, hp, gold
+    xp = xp + amount
+    echo "You gained #(amount) XP! Total XP: #(xp)"
+    watch xp:
+        is 100 where level is 1 -> 
+            level = 2
+            max_hp = 130
+            hp = max_hp
+            echo "LEVEL UP! You are now level 2! HP fully restored!"
+        is 250 where level is 2 -> 
+            level = 3
+            max_hp = 170
+            hp = max_hp
+            echo "LEVEL UP! You are now level 3! HP fully restored!"
+    give xp
+
+// Show inventory with each loop + index
+define show_inventory():
+    echo "--- INVENTORY (#(size(inventory)) items) ---"
+    echo "Gold: #(gold) | HP: #(hp) / #(max_hp) | Level: #(level) | XP: #(xp)"
+    echo "Sword: #(has_sword) | Key: #(has_key)"
+    each item in inventory:
+        echo "- #(item)"
+    give true
+
+// Heal with a potion - uses in, remove at, from
+define use_potion():
+    global hp, inventory
+    found = false
+    idx = 0
+    each item in inventory:
+        if_found = item is "potion"
+        // placeholder - real check below in watch
+    give true
+
+// Calculate damage - uses random, global, give
+define calc_damage():
+    global has_sword, level
+    base = random 10 to 5
+    bonus = level * 3
+    total = base + bonus
+    has_bonus = has_sword is true
+    total = total + 10 where has_bonus
+    give total
+
+// Start a fight - sets enemy stats
+define start_fight(kind):
+    global enemy, enemy_hp, enemy_max, enemy_gold, enemy_xp
+    watch kind:
+        is "goblin" -> 
+            enemy = "Goblin"
+            enemy_hp = 30
+            enemy_max = 30
+            enemy_gold = 25
+            enemy_xp = 40
+        is "orc" -> 
+            enemy = "Orc"
+            enemy_hp = 60
+            enemy_max = 60
+            enemy_gold = 50
+            enemy_xp = 80
+        is "dragon" -> 
+            enemy = "DRAGON BOSS"
+            enemy_hp = 120
+            enemy_max = 120
+            enemy_gold = 200
+            enemy_xp = 200
+    echo "A wild #(enemy) appears! HP: #(enemy_hp)"
+    give enemy_hp
+
+// ===== REACTIVE WATCHES - these fire automatically on assign =====
+
+// Death watch - fires when hp hits 0
+watch hp:
+    is 0 -> echo "Your HP hit 0..."
+
+// Gold watch - rich message
+watch gold:
+    is 200 where won is false -> echo "You are rich! 200+ gold!"
+
+// Level watch
+watch level:
+    is 3 -> echo "You are max level! Go kill the Dragon!"
+
+// ===== MAIN GAME - watch input state machine =====
+
+watch input:
+    state menu:
+        on.enter -> echo "=== VOID QUEST === Type 'start' to play, 'help' for commands, 'q' to quit"
+        on.line is "start" -> 
+            echo "Welcome, adventurer!"
+            go town
+        on.line is "help" -> 
+            echo "Commands: start, town, dungeon, shop, inv, heal, q"
+            go menu
+        on.line is "Q" or "q" -> stop
+        on.line -> 
+            echo "Unknown. Type 'start' or 'help'"
+            go menu
+
+    state town:
+        on.enter -> echo "--- TOWN --- HP: #(hp) / #(max_hp) | Gold: #(gold) | Type: dungeon / shop / inv / heal / menu"
+        on.line is "dungeon" -> go dungeon
+        on.line is "shop" -> go shop
+        on.line is "inv" -> 
+            show_inventory()
+            go town
+        on.line is "heal" where "potion" in inventory and hp < max_hp -> 
+            echo "You drink a potion..."
+            remove at 0 from inventory
+            heal_amt = random 30 + 20
+            hp = hp + heal_amt
+            echo "Healed +#(heal_amt) HP! Now #(hp) / #(max_hp)"
+            go town
+        on.line is "heal" where not ("potion" in inventory) -> 
+            echo "No potions! Buy one in the shop."
+            go town
+        on.line is "heal" -> 
+            echo "Already full HP!"
+            go town
+        on.line is "menu" -> go menu
+        on.line is "Q" or "q" -> stop
+        on.line -> 
+            echo "In town you can type: dungeon / shop / inv / heal / menu"
+            go town
+
+    state shop:
+        on.enter -> 
+            echo "--- SHOP --- Gold: #(gold)"
+            echo "Items: 0=sword(80) 1=shield(60) 2=potion(20) 3=key(100)"
+            echo "Type number to buy, or 'back' to leave"
+        on.line where line is num -> 
+            choice = line as num
+            go buy
+        on.line is "back" -> go town
+        on.line is "Q" or "q" -> stop
+        on.line -> 
+            echo "Type a number 0-3 or 'back'"
+            go shop
+
+    state buy:
+        on.enter -> 
+            target = shop_items[choice as num]
+            echo "Buying #(target) for #(prices[choice as num]) gold..."
+            go buy_check
+        on.line -> go buy_check
+
+    state buy_check:
+        on.enter -> echo "Confirm? Type 'yes' to buy #(target)"
+        on.line is "yes" where gold >= prices[choice as num] and target is "sword" -> 
+            gold = gold - prices[choice as num]
+            has_sword = true
+            append "sword" to inventory
+            echo "You bought a SWORD! Damage +10!"
+            go shop
+        on.line is "yes" where gold >= prices[choice as num] and target is "shield" -> 
+            gold = gold - prices[choice as num]
+            max_hp = max_hp + 30
+            hp = hp + 30
+            append "shield" to inventory
+            echo "You bought a SHIELD! Max HP +30!"
+            go shop
+        on.line is "yes" where gold >= prices[choice as num] and target is "potion" -> 
+            gold = gold - prices[choice as num]
+            append "potion" to inventory
+            echo "You bought a POTION!"
+            go shop
+        on.line is "yes" where gold >= prices[choice as num] and target is "key" -> 
+            gold = gold - prices[choice as num]
+            has_key = true
+            append "key" to inventory
+            echo "You bought the DRAGON KEY! You can now enter the boss!"
+            go shop
+        on.line is "yes" where gold < prices[choice as num] -> 
+            echo "Not enough gold! You have #(gold)"
+            go shop
+        on.line is "no" -> 
+            echo "Cancelled."
+            go shop
+        on.line is "Q" or "q" -> stop
+        on.line -> 
+            echo "Type 'yes' or 'no'"
+            go buy_check
+
+    state dungeon:
+        on.enter -> echo "--- DUNGEON --- Type: goblin / orc / dragon / back"
+        on.line is "goblin" -> 
+            start_fight("goblin")
+            go battle
+        on.line is "orc" -> 
+            start_fight("orc")
+            go battle
+        on.line is "dragon" where has_key is true -> 
+            start_fight("dragon")
+            go battle
+        on.line is "dragon" where has_key is false -> 
+            echo "Locked! You need the DRAGON KEY from the shop."
+            go dungeon
+        on.line is "back" -> go town
+        on.line is "Q" or "q" -> stop
+        on.line -> 
+            echo "Choose: goblin / orc / dragon / back"
+            go dungeon
+
+    state battle:
+        on.enter -> echo "--- BATTLE vs #(enemy) (#(enemy_hp) / #(enemy_max)) --- Your HP: #(hp) | Type: attack / potion / run"
+        on.line is "attack" -> 
+            dmg = calc_damage()
+            enemy_hp = enemy_hp - dmg
+            echo "You hit #(enemy) for #(dmg)! Enemy HP: #(enemy_hp)"
+            go battle_check
+        on.line is "potion" where "potion" in inventory -> 
+            remove at 0 from inventory
+            heal_amt = random 30 to 20
+            hp = hp + heal_amt
+            echo "You healed +#(heal_amt)! HP: #(hp)"
+            go enemy_turn
+        on.line is "potion" -> 
+            echo "No potions left!"
+            go battle
+        on.line is "run" where enemy is not "DRAGON BOSS" -> 
+            echo "You ran away!"
+            go town
+        on.line is "run" -> 
+            echo "You cannot run from the DRAGON!"
+            go battle
+        on.line is "Q" or "q" -> stop
+        on.line -> 
+            echo "Type: attack / potion / run"
+            go battle
+
+    state battle_check:
+        on.enter -> echo "Checking battle..."
+        on.line where enemy_hp <= 0 -> 
+            echo "You defeated #(enemy)!"
+            gold = gold + enemy_gold
+            gain_xp(enemy_xp)
+            go victory_check
+        on.line where hp <= 0 -> go dead
+        on.line -> go enemy_turn
+
+    state enemy_turn:
+        on.enter -> 
+            dmg = random 15 to 5
+            hp = hp - dmg
+            echo "#(enemy) hits you for #(dmg)! Your HP: #(hp)"
+            go battle_check2
+        on.line -> go battle_check2
+
+    state battle_check2:
+        on.enter -> echo "Checking..."
+        on.line where hp <= 0 -> go dead
+        on.line where enemy_hp <= 0 -> 
+            echo "You defeated #(enemy)!"
+            gold = gold + enemy_gold
+            gain_xp(enemy_xp)
+            go victory_check
+        on.line -> go battle
+
+    state victory_check:
+        on.enter -> echo "Victory check..."
+        on.line where enemy is "DRAGON BOSS" -> 
+            won = true
+            echo "YOU KILLED THE DRAGON! YOU WIN THE GAME!"
+            go win
+        on.line -> go town
+
+    state win:
+        on.enter -> 
+            echo "=== YOU WIN! ==="
+            echo "Final: Level #(level) | Gold #(gold) | HP #(hp)"
+            show_inventory()
+            echo "Type 'menu' to play again or 'q' to quit"
+        on.line is "menu" -> 
+            hp = max_hp
+            go menu
+        on.line is "Q" or "q" -> stop
+        on.line -> go win
+
+    state dead:
+        on.enter -> 
+            echo "=== YOU DIED ==="
+            echo "Final: Level #(level) | Gold #(gold) | XP #(xp)"
+            echo "Type 'menu' to restart or 'q' to quit"
+        on.line is "menu" -> 
+            hp = max_hp
+            gold = 50
+            go menu
+        on.line is "Q" or "q" -> stop
+        on.line -> go dead
