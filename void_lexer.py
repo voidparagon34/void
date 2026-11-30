@@ -109,6 +109,20 @@ def run_lexer(source_text, first_line=1):
 
         # 3. String Literal Handling
         if in_string:
+            if i == "\\":
+                if idx + 1 >= len(source_text) or source_text[idx + 1] == "\n":
+                    void_error("Unterminated string", line_counter)
+                nxt = source_text[idx + 1]
+                if nxt == "n":
+                    word = word + "\n"
+                elif nxt == '"':
+                    word = word + '"'
+                elif nxt == "\\":
+                    word = word + "\\"
+                else:
+                    void_error(f"Unknown escape '\\{nxt}' in string", line_counter)
+                idx += 2
+                continue
             if i == '"':
                 tokens.append(f"[STRING {word}]")
                 word = ""

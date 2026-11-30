@@ -1,0 +1,2 @@
+write_file("tests/tmp_a.txt", "hi")
+echo read_file("tests/tmp_a.txt")

@@ -1,1 +1,1 @@
-[VOID ERROR]: Unknown function 'read_file' (line 1)
+[VOID ERROR]: Cannot read 'tests/nope.txt': file not found (line 1)

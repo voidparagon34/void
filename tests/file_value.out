@@ -1,1 +1,1 @@
-[VOID ERROR]: Unknown function 'write_file' (line 1)
+[VOID ERROR]: Function 'write_file' did not give a value (line 1)

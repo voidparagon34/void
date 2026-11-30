@@ -1,1 +1,1 @@
-echo upper(5)
+echo upper("a")

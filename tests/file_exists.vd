@@ -1,2 +1,3 @@
-echo file_exists("tests/hello.vd")
-echo file_exists("tests/nope.txt")
+write_file("tests/tmp_e.txt", "ok")
+echo file_exists("tests/tmp_e.txt")
+echo file_exists("tests/nope_exists.txt")

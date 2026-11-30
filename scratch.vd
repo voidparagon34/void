@@ -1,8 +1,6 @@
-define first_big(l):
-    each n in l:
-        watch n:
-            is > 10 -> give n
+write_file("void_test.txt", "I am Void")
+echo file_exists("void_test.txt")
+read_file("void_test.txt")
+append_file("void_test.txt", "\nAnd i am the founder of void enterprises")
+echo read_file("void_test.txt")
 
-list = [3, 12, 5]
-
-echo first_big(list)

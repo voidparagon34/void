@@ -29,7 +29,7 @@ target = ""
 
 // Roll a die: give 1 to sides
 define roll_dice(sides):
-    r = random sides to 1
+    r = random 1 to sides
     give r
 
 // Add XP and level up if enough
@@ -38,17 +38,16 @@ define gain_xp(amount):
     xp = xp + amount
     echo "You gained #(amount) XP! Total XP: #(xp)"
     watch xp:
-        is 100 where level == 1 -> 
+        is >= 100 where level == 1 -> 
             level = 2
             max_hp = 130
             hp = max_hp
             echo "LEVEL UP! You are now level 2! HP fully restored!"
-        is 250 where level == 2 -> 
+        is >= 250 where level == 2 -> 
             level = 3
             max_hp = 170
             hp = max_hp
             echo "LEVEL UP! You are now level 3! HP fully restored!"
-            give xp
 
 // Show inventory with each loop + index
 define show_inventory():
@@ -177,7 +176,7 @@ watch input:
             echo "--- SHOP --- Gold: #(gold)"
             echo "Items: 0=sword(80) 1=shield(60) 2=potion(20) 3=key(100)"
             echo "Type number to buy, or 'back' to leave"
-        on.line where line is num -> 
+        on.line is in ["0", "1", "2", "3"] -> 
             choice = line as num
             go buy
         on.line is "back" -> go town
@@ -278,14 +277,13 @@ watch input:
             go battle
 
     state battle_check:
-        on.enter -> echo "Checking battle..."
-        on.line where enemy_hp <= 0 -> 
+        on.enter where enemy_hp <= 0 -> 
             echo "You defeated #(enemy)!"
             gold = gold + enemy_gold
             gain_xp(enemy_xp)
             go victory_check
-        on.line where hp <= 0 -> go dead
-        on.line -> go enemy_turn
+        on.enter where hp <= 0 -> go dead
+        on.enter -> go enemy_turn
 
     state enemy_turn:
         on.enter -> 
@@ -293,7 +291,7 @@ watch input:
             hp = hp - dmg
             echo "#(enemy) hits you for #(dmg)! Your HP: #(hp)"
             go battle_check2
-        on.line -> go battle_check2
+        on.enter -> go battle_check2
 
     state battle_check2:
         on.enter -> echo "Checking..."
@@ -306,12 +304,11 @@ watch input:
         on.line -> go battle
 
     state victory_check:
-        on.enter -> echo "Victory check..."
-        on.line where enemy == "DRAGON BOSS" -> 
+        on.enter where enemy == "DRAGON BOSS" -> 
             won = true
             echo "YOU KILLED THE DRAGON! YOU WIN THE GAME!"
             go win
-        on.line -> go town
+        on.enter -> go town
 
     state win:
         on.enter -> 
