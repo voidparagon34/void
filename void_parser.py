@@ -9,8 +9,8 @@ pos = 0
 in_function = False
 tree = []
 interp_line = None   # line number of the string we are inside while parsing a #( ) hole
-ENDERS = {"GoStatement": "go", "StopStatement": "stop", "GiveStatement": "give"}
-
+ENDERS = {"GoStatement": "go", "StopStatement": "stop", "GiveStatement": "give", "BreakStatement": "break"}
+loop_depth = 0
 COMPARISON_OPS = ["[SYMBOL >]", "[SYMBOL <]", "[SYMBOL >=]", "[SYMBOL <=]",
                   "[SYMBOL ==]", "[SYMBOL !=]"]
 RESERVED_NAMES = ["input"]
@@ -21,7 +21,6 @@ def peek(offset=0):
     if index < len(tokens):
         return tokens[index]
     return "[END]"
-
 
 def describe(token):
     if token == "[END]":
@@ -108,7 +107,7 @@ def parse(token_list):
     return tree
 
 def parse_define():
-    global pos
+    global pos, loop_depth
     global in_function
     line = current_line()
     pos += 1
@@ -152,6 +151,8 @@ def parse_define():
     indent = int(peek()[8:-1])
     body = []
     in_function = True
+    saved_loop_depth = loop_depth
+    loop_depth = 0
     seen_other = False
     global_names = []
     while True:
@@ -184,6 +185,7 @@ def parse_define():
         else:
             break
     in_function = False
+    loop_depth = saved_loop_depth
     return {"type": "FunctionDef", "name": name, "params": parameters, "body": body, "globals": global_names, "line": line}
 
 def parse_global():
@@ -208,7 +210,7 @@ def parse_global():
 
 
 def parse_statement():
-    global pos
+    global pos, loop_depth
     token = peek()
 
     # name = value
@@ -269,6 +271,10 @@ def parse_statement():
             parse_error("Expected 'in' after name")
         pos += 1
         expr = parse_expression()
+        if peek() == KEYWORDS["to"]:
+            pos += 1
+            end_expr = parse_expression()
+            expr = {"type": "RangeNode", "start": expr, "end": end_expr, "line": line}
         if peek() != "[SYMBOL :]":
             parse_error("Missing colon after each loop")
         pos += 1
@@ -281,6 +287,7 @@ def parse_statement():
             parse_error("Expected an indent under the each loop")
         indent = int(peek()[8:-1])
         body = []
+        loop_depth += 1
         while True:
             if int(peek()[8:-1]) != indent:
                 parse_error("Inconsistent indentation under the each loop")
@@ -290,7 +297,7 @@ def parse_statement():
             elif peek() == KEYWORDS["state"]:
                 parse_error("States are not allowed inside an each loop")
             elif peek() == KEYWORDS["go"]:
-                parse_error("'go' is not allowed inside an each loop")
+                parse_action()
             body.append(parse_statement())
             j = pos
             while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
@@ -303,7 +310,16 @@ def parse_statement():
                 parse_error("Inconsistent indentation under the each loop")
             else:
                 break
+        loop_depth -= 1
         return {"type": "EachStatement", "var": name, "list": expr, "body": body, "line": line}
+
+    if token == KEYWORDS["break"]:
+        line = current_line()
+        pos += 1
+        end_of_statement()
+        if loop_depth == 0:
+            parse_error("'break' can only be used inside a loop")
+        return {"type": "BreakStatement", "line": line}
 
     value = parse_expression()
     if peek() == "[SYMBOL =]" and value["type"] == "IndexNode":
@@ -320,7 +336,6 @@ def parse_statement():
 
     end_of_statement()
     return value
-
 
 def parse_watch_block():
     global pos
@@ -436,7 +451,7 @@ def parse_remove_statement():
     end_of_statement()
     return {"type": "RemoveStatement", "index": index, "name": name, "line": line}
 
-def parse_action():
+def parse_action(multiline=False):
     global pos
     if peek() == KEYWORDS["go"]:
         pos += 1
@@ -462,8 +477,18 @@ def parse_action():
         return parse_expression()
     if peek().startswith("[NAME ") and peek(1) == "[SYMBOL []":
         return parse_statement()
+    if peek() == KEYWORDS["each"] or peek() == KEYWORDS["watch"]:
+        if not multiline:
+            parse_error("'each' and 'watch' after '->' must be on an indented newline")
+        if multiline:
+            if peek() == KEYWORDS["each"]:
+                return parse_statement()
+            if peek() == KEYWORDS["watch"]:
+                return parse_watch_block()
+    if peek() == KEYWORDS["break"]:
+        return parse_statement()
 
-    parse_error(f"Only 'echo', 'stop', 'go', 'give', assignment and function calls can follow '->' for now, found {describe(peek())}")
+    parse_error(f"Only 'echo', 'watch', 'stop', 'go', 'break', 'give', 'echo', assignment and function calls can follow '->' for now, found {describe(peek())}")
 
 def parse_state(block_indent):
     global pos
@@ -591,7 +616,7 @@ def parse_case(rule_indent):
             action_indent = int(peek()[8:-1])
             while True:
                 pos += 1
-                actions.append(parse_action())
+                actions.append(parse_action(True))
                 j = pos
                 while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
                     j += 1
@@ -698,10 +723,17 @@ def parse_comparison():
         if peek() == KEYWORDS["not"]:
             negated = True
             pos += 1
-        if not peek() == "[NAME num]":
-            parse_error(f"Expected a type name after 'is', found {describe(peek())}")
-        pos += 1
-        return {"type": "TypeTest", "value": left, "target": "num", "negated": negated, "line": line}
+        if peek() in ["[NAME num]", "[NAME num]", "[NAME text]", "[NAME bool]", "[NAME list]", "[NAME string]"] and peek(1) not in ["[SYMBOL (]", "[SYMBOL []"]:
+            target = get_value(peek())
+            if target == "string":
+                target = "text"
+            pos += 1
+            return {"type": "TypeTest", "value": left, "target": target, "negated": negated, "line": line}
+        else:
+            right = parse_sum()
+            op = "!=" if negated is True else "=="
+            return {"type": "MathNode", "left": left, "operator": op, "right": right, "line": line}
+            #parse_error(f"Expected a type name after 'is', found {describe(peek())}")
     line = current_line()
     negated = False
     if peek() == KEYWORDS["in"]:
@@ -774,12 +806,12 @@ def parse_cast():
     line = current_line()
     while peek() == KEYWORDS["as"]:
         pos += 1
-        if peek() == ("[NAME num]") or peek() == ("[NAME text]"):
+        if peek() == ("[NAME num]") or peek() == ("[NAME text]") or peek() == ("[NAME bool]"):
             target = get_value(peek())
             pos += 1
             val = {"type": "CastNode", "value": val, "target": target, "line": line}
         else:
-            parse_error(f"Expected 'num' or 'text' after 'as' but found {describe(peek())}")
+            parse_error(f"Expected 'num', 'text' or 'bool' after 'as' but found {describe(peek())}")
     return val
 
 

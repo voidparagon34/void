@@ -1,0 +1,44 @@
+// 1. Flexible is / is not & all type names
+a = "hello"
+b = 42
+c = true
+d = [10, 20]
+
+echo a is text
+echo a is string
+echo b is num
+echo c is bool
+echo d is list
+echo a is not num
+echo b is 42
+echo a is not "world"
+echo d is [10, 20]
+echo 1 is true
+echo 1 is not true
+
+// 2. each over ranges + give inside each
+define find_even(limit):
+    each n in 1 to limit:
+        rem = n % 2
+        watch rem:
+            is 0 -> give n
+    give -1
+
+echo find_even(5)
+
+// Descending range
+down = ""
+each k in 3 to 1:
+    down = down + (k as text)
+echo down
+
+// 3. each + nested watch inside multi-line -> block
+flag = 0
+watch flag:
+    is 1 ->
+        each i in 0 to size(d) - 1:
+            val = d[i]
+            watch val:
+                is 20 -> echo "found 20 at #(i)"
+
+flag = 1

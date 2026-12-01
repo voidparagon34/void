@@ -1,0 +1,6 @@
+define test_break():
+    each x in [10, 20, 30]:
+        break
+    give "after"
+
+echo test_break()

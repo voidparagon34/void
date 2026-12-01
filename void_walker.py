@@ -42,6 +42,12 @@ def void_equal(a, b):
         if len(a) != len(b):
             return False
         return all(void_equal(x, y) for x, y in zip(a, b))
+    elif isinstance(a, int) and isinstance(b, int):
+        if type_name(a) == type_name(b):
+            if a == b:
+                return True
+            else:
+                return False
     return type_name(a) == type_name(b) and a == b
 
 
@@ -151,7 +157,7 @@ def call_function(node):
     result = None
     for statement in func["body"]:
         outcome = run_statement(statement)
-        if outcome != None:
+        if isinstance(outcome, dict) and "gave" in outcome:
             result = outcome["gave"]
             break
     current_scope = old_scope
@@ -268,16 +274,44 @@ def evaluate(node):
             if val is None:
                 void_error(f"Expected a number, but got '{show(value)}'", node["line"])
             return val
+        if target == "bool":
+            if isinstance(value, bool):
+                return value
+            if isinstance(value, str):
+                value = value.strip().lower()
+                if value == "true":
+                    return True
+                if value == "false":
+                    return False
+                else:
+                    void_error(f"Cannot turn '{value}' into a bool", node["line"])
+            if is_number(value):
+                if value == 1:
+                    return True
+                if value == 0:
+                    return False
+                else:
+                    void_error(f"Cannot turn '{value}' into a bool", node["line"])
+            if isinstance(value, list):
+                void_error("Cannot turn a list into a bool", node["line"])
         else:
             void_error(f"Can't convert '{show(value)}' to a number", node["line"])
 
     if kind == "TypeTest":
         value = evaluate(node["value"])
+        target = node["target"]
         answer = False
-        if is_number(value):
-            answer = True
-        if isinstance(value, str):
-            answer = text_to_number(value) is not None
+        if target == "num":
+            if is_number(value):
+                answer = True
+            if isinstance(value, str):
+                answer = text_to_number(value) is not None
+        elif target == "text":
+            answer = isinstance(value, str)
+        elif target == "bool":
+            answer = isinstance(value, bool)
+        elif target == "list":
+            answer = isinstance(value, list)
         if node["negated"]:
             return not answer
         return answer
@@ -298,8 +332,11 @@ def evaluate(node):
         right = evaluate(node["right"])
         if isinstance(right, list):
             answer = any(void_equal(left, item) for item in right)
-        elif isinstance(left, str) and isinstance(right, str):
-            answer = (left != "" and left in right)
+        elif isinstance(right, str):
+            if isinstance(left, str):
+                answer = (left != "" and left in right)
+            else:
+                answer = False
         else:
             op_name = "not in" if node["negated"] else "in"
             void_error(f"Cannot use '{op_name}' on {type_name(left)} and {type_name(right)}", node["line"])
@@ -417,7 +454,14 @@ def run_action(action, watch_block):
         run_append_statement(action)
     elif action["type"] == "RemoveStatement":
         run_remove_statement(action)
-
+    elif action["type"] == "EachStatement":
+        return run_each(action)
+    elif action["type"] == "WatchBlock":
+        run_watch_cases(watch_block, action)
+        check_watch_block(node)
+        register_watch_block(node)
+    elif action["type"] == "BreakStatement":
+        return {"broke": True}
 
     else:
         void_error(f'Unknown action type! Expected "echo" or "=", but this gave {action["type"]}')
@@ -579,12 +623,24 @@ def assign(name, value):
 
 def run_each(node):
     line = node["line"]
-    ls = evaluate(node["list"])
     var = node["var"]
     body = node["body"]
-    if not isinstance(ls, (list, str)):
-        void_error(f"Cannot loop over {type_name(ls)}", line)
-    items = list(ls) if isinstance(ls, list) else ls
+    if node["list"]["type"] == "RangeNode":
+        start_val = evaluate(node["list"]["start"])
+        end_val = evaluate(node["list"]["end"])
+        if not is_whole(start_val) or not is_whole(end_val):
+            void_error("Range bounds must be whole numbers", line)
+        start_int = int(start_val)
+        end_int = int(end_val)
+        if start_int <= end_int:
+            items = range(start_int, end_int + 1)
+        elif start_int > end_int: 
+            items = range(start_int, end_int - 1, - 1)
+    else:
+        ls = evaluate(node["list"])
+        if not isinstance(ls, (list, str)):
+            void_error(f"Cannot loop over {type_name(ls)}", line)
+        items = list(ls) if isinstance(ls, list) else ls
     for item in items:
         if stop_requested:
             break
@@ -595,6 +651,8 @@ def run_each(node):
             result = run_statement(stmt)
             if isinstance(result, dict) and "gave" in result:
                 return result
+            if isinstance(result, dict) and "broke" in result:
+                return None
 
 def run_statement(node):
     kind = node["type"]
@@ -620,6 +678,8 @@ def run_statement(node):
         run_remove_statement(node)
     elif node["type"] == "EachStatement":
         return run_each(node)
+    elif node["type"] == "BreakStatement":
+        return {"broke": True}
 
     else:
         if kind == "CallNode":

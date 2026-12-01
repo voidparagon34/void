@@ -1,0 +1,5 @@
+each n in [1, 2, 3, 4]:
+    watch n:
+        is 3 -> break
+        is > 0 -> echo n
+echo "done"
