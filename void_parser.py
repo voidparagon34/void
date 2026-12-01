@@ -363,12 +363,12 @@ def parse_watch_block():
                 parse_error("A watch block can either hold plain rules or state blocks, but not both")
             cases.append(parse_case(indent))
 
-        # skip blank lines, then continue only if another indented rule follows
+        # skip blank lines, then continue only if another indented rule at this level follows
         j = pos
         while j < len(tokens) and tokens[j] == "[LINE_BREAK]":
             j += 1
         pos = j
-        if not peek().startswith("[INDENT"):
+        if not peek().startswith("[INDENT") or int(peek()[8:-1]) < indent:
             break
 
     return {"type": "WatchBlock", "target": target, "cases": cases, "states": states, "line": line}

@@ -1,6 +1,8 @@
 write_file("void_test.txt", "I am Void")
-echo file_exists("void_test.txt")
+real = file_exists("void_test.txt")
 read_file("void_test.txt")
 append_file("void_test.txt", "\nAnd i am the founder of void enterprises")
 echo read_file("void_test.txt")
 
+watch real:
+    is true -> echo "Hi"

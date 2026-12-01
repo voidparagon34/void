@@ -86,6 +86,50 @@ define calc_damage():
             total = base + level
             give total
 
+define save_game(slot):
+    global hp, max_hp, gold, xp, level, has_sword, has_key, inventory
+    path = "saves/" + slot + ".txt"
+    write_file(path, hp as text)
+    append_file(path, "\n" + max_hp as text)
+    append_file(path, "\n" + gold as text)
+    append_file(path, "\n" + xp as text)
+    append_file(path, "\n" + level as text)
+    append_file(path, "\n" + has_sword as text)
+    append_file(path, "\n" + has_key as text)
+    append_file(path, "\n" + size(inventory) as text)
+    each item in inventory:
+        append_file(path, "\n" + item)
+    echo "Game saved to #(slot)!"
+    give true
+
+define load_game(slot):
+    global hp, max_hp, gold, xp, level, has_sword, has_key, inventory
+    path = "saves/" + slot + ".txt"
+    exists = file_exists(path)
+    watch exists:
+        is false ->
+            echo "No save found for slot #(slot)!"
+            give false
+
+    lines = read_lines(path)
+    hp = lines[0] as num
+    max_hp = lines[1] as num
+    gold = lines[2] as num
+    xp = lines[3] as num
+    level = lines[4] as num
+    has_sword = lines[5]
+    has_key = lines[6]
+    count = lines[7] as num
+    inventory = []
+    pos = 0
+    each line in lines:
+        is_item = pos >= 8 and pos < 8 + count
+        watch is_item:
+            is true -> append line to inventory
+        pos = pos + 1
+    echo "Game loaded from #(slot)! HP: #(hp) Gold: #(gold) Level: #(level)"
+    give true
+
 // Start a fight - sets enemy stats
 define start_fight(kind):
     global enemy, enemy_hp, enemy_max, enemy_gold, enemy_xp
@@ -133,7 +177,8 @@ watch level:
 
 watch input:
     state menu:
-        on.enter -> echo "=== VOID QUEST === Type 'start' to play, 'help' for commands, 'q' to quit"
+        on.enter -> echo "=== VOID QUEST === Type 'start' / 'load' / 'help' / 'q' to quit"
+        on.line is "load" -> go load_menu
         on.line is "start" -> 
             echo "Welcome, adventurer!"
             go town
@@ -146,7 +191,9 @@ watch input:
             go menu
 
     state town:
-        on.enter -> echo "--- TOWN --- HP: #(hp) / #(max_hp) | Gold: #(gold) | Type: dungeon / shop / inv / heal / menu"
+        on.enter -> echo "--- TOWN --- HP: #(hp) / #(max_hp) | Gold: #(gold) | Type: dungeon / shop / inv / heal / save / load / menu"
+        on.line is "save" -> go save_menu
+        on.line is "load" -> go load_menu
         on.line is "dungeon" -> go dungeon
         on.line is "shop" -> go shop
         on.line is "inv" -> 
@@ -171,6 +218,24 @@ watch input:
             echo "In town you can type: dungeon / shop / inv / heal / menu"
             go town
 
+    state save_menu:
+        on.enter -> echo "Enter save slot name (e.g. slot1):"
+        on.line -> 
+            save_game(line)
+            go town
+        on.line -> 
+            echo "Type a slot name"
+            go save_menu
+
+    state load_menu:
+        on.enter -> echo "Enter load slot name:"
+        on.line -> 
+            load_game(line)
+            go town
+        on.line -> 
+            echo "Type a slot name"
+            go load_menu
+    
     state shop:
         on.enter -> 
             echo "--- SHOP --- Gold: #(gold)"
@@ -281,6 +346,8 @@ watch input:
             echo "You defeated #(enemy)!"
             gold = gold + enemy_gold
             gain_xp(enemy_xp)
+            save_game("autosave")
+            append_file("saves/history.txt", "\nBeat #(enemy) - Gold #(gold)")
             go victory_check
         on.enter where hp <= 0 -> go dead
         on.enter -> go enemy_turn
@@ -300,6 +367,8 @@ watch input:
             echo "You defeated #(enemy)!"
             gold = gold + enemy_gold
             gain_xp(enemy_xp)
+            save_game("autosave")
+            append_file("saves/history.txt", "\nBeat #(enemy) - Gold #(gold)")
             go victory_check
         on.line -> go battle
 

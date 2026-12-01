@@ -1,0 +1,10 @@
+66
+100
+75
+40
+1
+false
+false
+2
+potion
+potion
