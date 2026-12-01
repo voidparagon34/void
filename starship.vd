@@ -1,0 +1,253 @@
+// ===== VOID PROTOCOL: STARSHIP ESCAPE =====
+// Survive a failing starship, crack the bridge code, and launch the escape pod!
+
+hp = 100
+o2 = 100
+turns = 0
+power_on = false
+code_cracked = false
+secret_code = ""
+room = "cryo"
+looted = []
+bag = ["medkit"]
+won = false
+
+// ===== HELPERS =====
+
+define generate_code():
+    global secret_code
+    words = ["NOVA", "ORBIT", "PULSE", "OMEGA", "SOLAR", "VORTEX"]
+    pick = random 0 to 5
+    secret_code = words[pick]
+    give secret_code
+
+define show_status():
+    global hp, o2, turns, room, bag, power_on, code_cracked
+    echo "=========================================="
+    echo "LOC: #(upper(room)) | HP: #(hp) | O2: #(o2)% | TURNS: #(turns)"
+    echo "POWER: #(power_on) | BRIDGE UNLOCKED: #(code_cracked)"
+    echo "BAG (#(size(bag))): #(bag)"
+    echo "=========================================="
+    give true
+
+define spend_turn(o2_cost):
+    global turns, o2
+    turns = turns + 1
+    o2 = o2 - o2_cost
+    give true
+
+define record_victory():
+    global turns, hp, o2
+    entry = "ESCAPED in #(turns) turns | HP: #(hp) | O2: #(o2)%\n"
+    append_file("escape_log.txt", entry)
+    echo ">>> VICTORY LOGGED TO escape_log.txt <<<"
+    give true
+
+define show_logs():
+    exists = file_exists("escape_log.txt")
+    watch exists:
+        is false ->
+            echo "No escapes recorded yet. Be the first survivor!"
+            give false
+    echo "--- HALL OF SURVIVORS ---"
+    echo read_file("escape_log.txt")
+    give true
+
+// ===== REACTIVE WATCHES =====
+
+watch o2:
+    is <= 30 where o2 > 0 -> echo "[ALARM] OXYGEN CRITICAL (#(o2)%)! Find an O2 tank or launch now!"
+    is <= 0 where won == false ->
+        echo "[FATAL] Oxygen depleted. You black out in the dark..."
+        stop
+
+watch hp:
+    is <= 0 where won == false ->
+        echo "[FATAL] Critical hull trauma. Flatline detected."
+        stop
+
+// ===== STATE MACHINE =====
+
+watch input:
+    state title:
+        on.enter ->
+            echo "=========================================="
+            echo "   VOID PROTOCOL: STARSHIP ESCAPE"
+            echo "=========================================="
+            echo "The ISS Aether is losing oxygen. Reach the Escape Pod!"
+            echo "Type: 'play' | 'logs' | 'quit'"
+        on.line is "play" ->
+            generate_code()
+            go cryo_bay
+        on.line is "logs" ->
+            show_logs()
+            go title
+        on.line is "quit" or "q" -> stop
+        on.line ->
+            echo "Type 'play', 'logs', or 'quit'."
+            go title
+
+    state cryo_bay:
+        on.enter ->
+            room = "cryo bay"
+            show_status()
+            echo "You wake up in a frosty Cryo Pod. Emergency lights flicker."
+            echo "Actions: 'search' | 'heal' | 'corridor' | 'quit'"
+        on.line is "search" where not ("cryo" in looted) ->
+            append "cryo" to looted
+            append "o2_tank" to bag
+            spend_turn(5)
+            echo "You pry open a locker and find an O2 Tank! (Type 'air' anywhere to use it)"
+            go cryo_bay
+        on.line is "search" ->
+            echo "Nothing left in Cryo Bay."
+            go cryo_bay
+        on.line is "air" where "o2_tank" in bag ->
+            remove at 0 from bag
+            o2 = min(100, o2 + 40)
+            echo "HISS! Fresh oxygen floods your suit. O2 is now #(o2)%."
+            go cryo_bay
+        on.line is "heal" where "medkit" in bag ->
+            remove at 0 from bag
+            hp = min(100, hp + 35)
+            echo "Patched up! HP is now #(hp)."
+            go cryo_bay
+        on.line is "corridor" ->
+            spend_turn(5)
+            go main_corridor
+        on.line is "quit" or "q" -> stop
+        on.line ->
+            echo "Try: search / heal / air / corridor"
+            go cryo_bay
+
+    state main_corridor:
+        on.enter ->
+            room = "main corridor"
+            show_status()
+            echo "Smoke fills the central hub. Doors lead to:"
+            echo "'reactor' (Restore Power) | 'lab' (Clues) | 'bridge' (Escape Pod) | 'cryo'"
+        on.line is "reactor" ->
+            spend_turn(8)
+            go reactor_room
+        on.line is "lab" ->
+            spend_turn(8)
+            go research_lab
+        on.line is "bridge" ->
+            spend_turn(5)
+            go bridge_door
+        on.line is "cryo" ->
+            spend_turn(5)
+            go cryo_bay
+        on.line is "quit" or "q" -> stop
+        on.line ->
+            echo "Go to: reactor / lab / bridge / cryo"
+            go main_corridor
+
+    state reactor_room:
+        on.enter ->
+            room = "reactor room"
+            show_status()
+            echo "A rogue Security Drone sparks near the main breaker!"
+            echo "Actions: 'fight' | 'overload' | 'corridor'"
+        on.line is "fight" where not power_on ->
+            spend_turn(10)
+            hit = random 15 to 30
+            hp = hp - hit
+            power_on = true
+            echo "You smash the drone with a pipe! Took #(hit) dmg, but MAIN POWER IS ONLINE!"
+            go reactor_room
+        on.line is "overload" where not power_on ->
+            spend_turn(6)
+            o2 = o2 - 10
+            power_on = true
+            echo "You vent coolant to short-circuit the drone! Zero damage, -10% O2. POWER ONLINE!"
+            go reactor_room
+        on.line is "fight" or "overload" ->
+            echo "The reactor is already humming at full power."
+            go reactor_room
+        on.line is "corridor" ->
+            spend_turn(5)
+            go main_corridor
+        on.line ->
+            echo "Try: fight / overload / corridor"
+            go reactor_room
+
+    state research_lab:
+        on.enter ->
+            room = "research lab"
+            show_status()
+            echo "Terminals flash red. A sticky note hangs on the main monitor."
+            echo "Actions: 'read' | 'scavenge' | 'corridor'"
+        on.line is "read" where not power_on ->
+            echo "The monitor is dead. You need to restore power in the Reactor first!"
+            go research_lab
+        on.line is "read" where power_on ->
+            spend_turn(5)
+            echo "MONITOR FLASHES: [BRIDGE OVERRIDE CODE = #(secret_code)]"
+            echo "Also found a spare O2 Tank under the desk!"
+            append "o2_tank" to bag
+            go research_lab
+        on.line is "scavenge" where not ("lab" in looted) ->
+            append "lab" to looted
+            append "plasma_cutter" to bag
+            spend_turn(5)
+            echo "You grabbed a Plasma Cutter!"
+            go research_lab
+        on.line is "scavenge" ->
+            echo "The lab has been picked clean."
+            go research_lab
+        on.line is "corridor" ->
+            spend_turn(5)
+            go main_corridor
+        on.line ->
+            echo "Try: read / scavenge / corridor"
+            go research_lab
+
+    state bridge_door:
+        on.enter ->
+            room = "bridge airlock"
+            show_status()
+            echo "The heavy blast door to the Escape Pod is sealed."
+            echo "Actions: 'hack' (enter password) | 'cut' (use Plasma Cutter) | 'launch' | 'corridor'"
+        on.line is "hack" where not power_on ->
+            echo "Keypad has no power! Turn on the Reactor first."
+            go bridge_door
+        on.line is "hack" ->
+            echo "ENTER OVERRIDE PASSWORD:"
+            go keypad
+        on.line is "cut" where "plasma_cutter" in bag ->
+            spend_turn(12)
+            o2 = o2 - 15
+            code_cracked = true
+            echo "SPARKS FLY! You melted the hydraulic lock open! (-15% O2)"
+            go bridge_door
+        on.line is "cut" ->
+            echo "You don't have a Plasma Cutter."
+            go bridge_door
+        on.line is "launch" where code_cracked ->
+            won = true
+            echo "=========================================="
+            echo "THRUSTERS IGNITE! You blast clear of the ISS Aether!"
+            record_victory()
+            echo "=========================================="
+            stop
+        on.line is "launch" ->
+            echo "ACCESS DENIED. Unlock the blast door first ('hack' or 'cut')."
+            go bridge_door
+        on.line is "corridor" ->
+            spend_turn(5)
+            go main_corridor
+        on.line ->
+            echo "Try: hack / cut / launch / corridor"
+            go bridge_door
+
+    state keypad:
+        on.line where upper(trim(line)) == secret_code ->
+            spend_turn(4)
+            code_cracked = true
+            echo "ACCESS GRANTED! Blast doors sliding open..."
+            go bridge_door
+        on.line ->
+            spend_turn(4)
+            echo "INVALID CODE '#(upper(trim(line)))'. Hint: Check the Research Lab terminal!"
+            go bridge_door
