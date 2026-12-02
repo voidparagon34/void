@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from platform import node
 import random
 import os, errno
@@ -9,6 +10,14 @@ from void_parser import parse
 from void_common import type_name, need, is_number
 from BUILTINS import BUILTIN_FUNC, BUILTINS
 #===== Void walker =====
+VERSION = "1.0.0"
+
+USAGE = """Usage: void [options] <file.vd>
+
+Options:
+  -h, --help     Show this help message and exit
+  -V, --version  Show version number and exit"""
+
 memory = {}
 functions = {}
 current_scope = memory
@@ -817,20 +826,73 @@ def run(tree):
     start_reactive_loop()
 
 #===== Void main =====
-def main():
+def run_pipeline(args):
     global main_dir
-    path = sys.argv[1] if len(sys.argv) > 1 else "calculator.vd"
+
+    if not args:
+        print(USAGE, file=sys.stderr)
+        sys.exit(2)
+
+    if args[0] in ("-h", "--help"):
+        print(USAGE, file=sys.stdout)
+        sys.exit(0)
+
+    if args[0] in ("-V", "--version"):
+        print(f"Void {VERSION}", file=sys.stdout)
+        sys.exit(0)
+
+    for arg in args:
+        if arg.startswith("-"):
+            print(f"Unknown option '{arg}' (try --help)", file=sys.stderr)
+            sys.exit(2)
+
+    if len(args) > 1:
+        print("Error: Too many files specified (expected 1)", file=sys.stderr)
+        sys.exit(2)
+
+    path = args[0]
+
+    if not os.path.exists(path):
+        void_error(f"Cannot find the file '{path}'")
+    if os.path.isdir(path):
+        void_error(f"'{path}' is a directory, not a file")
+
     try:
         with open(path, "r", encoding="utf-8") as source_file:
             source = source_file.read()
-    except FileNotFoundError:
-        void_error(f"Cannot find the file '{path}'")
+    except PermissionError:
+        void_error(f"Permission denied reading '{path}'")
+    except UnicodeDecodeError:
+        void_error(f"File '{path}' is not valid UTF-8 text")
+    except OSError as e:
+        void_error(f"Cannot read '{path}': {e.strerror}")
 
     main_dir = os.path.dirname(os.path.abspath(path))
     token_list = run_lexer(source)
     syntax_tree = parse(token_list)
     syntax_tree = expand_loads(syntax_tree, path)
     run(syntax_tree)
+
+
+def main():
+    try:
+        run_pipeline(sys.argv[1:])
+    except SystemExit:
+        raise
+    except RecursionError:
+        print("[VOID ERROR]: Program is nested too deeply", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except BrokenPipeError:
+        try:
+            sys.stdout.close()
+        except Exception:
+            pass
+        sys.exit(0)
+    except Exception as e:
+        print(f"[VOID ERROR]: Internal error ({type(e).__name__}). This is a bug in Void", file=sys.stderr)
+        sys.exit(2)
 
 
 if __name__ == "__main__":

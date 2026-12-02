@@ -20,7 +20,7 @@ def void_error(message, line=None):
     else:
         suffix = ""
 
-    print(f"[VOID ERROR]: {message}{suffix}")
+    print(f"[VOID ERROR]: {message}{suffix}", file=sys.stderr)
     sys.exit(1)
 
 KEYWORDS = {

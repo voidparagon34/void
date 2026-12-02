@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "void-lang"
+version = "1.0.0"
+description = "The Void programming language"
+requires-python = ">=3.8"
+
+[project.scripts]
+void = "void_walker:main"
+
+[tool.setuptools]
+py-modules = ["void_walker"]
