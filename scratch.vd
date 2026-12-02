@@ -1,5 +1,2 @@
-load "util.vd"
-num = 5
-
-watch num:
-    is 5 -> echo "works"
+load "tests/lib/util.vd"
+echo double(10)

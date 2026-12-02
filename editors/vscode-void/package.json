@@ -1,4 +1,5 @@
 {
+  "$schema": "vscode://schemas/vscode-extensions",
   "name": "void",
   "publisher": "void-dev",
   "displayName": "Void",
