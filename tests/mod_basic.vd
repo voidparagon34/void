@@ -1,0 +1,2 @@
+load "lib/util.vd"
+echo double(4)

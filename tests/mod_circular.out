@@ -1,0 +1,1 @@
+[VOID ERROR]: Circular load of 'lib/a.vd' (lib/b.vd, line 1)

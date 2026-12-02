@@ -1,13 +1,27 @@
 #===== Void lexer =====
 import sys
+import os
 
+_error_file = None
+
+def set_error_file(label):
+    global _error_file
+    _error_file = label
+
+def get_error_file():
+    return _error_file
 
 def void_error(message, line=None):
-    """Every Void error goes through here."""
-    suffix = f" (line {line})" if line is not None else ""
+    if line is not None:
+        if _error_file != None:
+            suffix = f" ({_error_file}, line {line})"
+        else:
+            suffix = f" (line {line})"
+    else:
+        suffix = ""
+
     print(f"[VOID ERROR]: {message}{suffix}")
     sys.exit(1)
-
 
 KEYWORDS = {
     "echo": "[KEYWORD echo]",
@@ -35,7 +49,8 @@ KEYWORDS = {
     "at": "[KEYWORD at]",
     "from": "[KEYWORD from]",
     "each": "[KEYWORD each]",
-    "break": "[KEYWORD break]"
+    "break": "[KEYWORD break]",
+    "load": "[KEYWORD load]"
 }
 
 DIGITS = "0123456789"

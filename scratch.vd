@@ -1,8 +1,5 @@
-write_file("void_test.txt", "I am Void")
-real = file_exists("void_test.txt")
-read_file("void_test.txt")
-append_file("void_test.txt", "\nAnd i am the founder of void enterprises")
-echo read_file("void_test.txt")
+load "util.vd"
+num = 5
 
-watch real:
-    is true -> echo "Hi"
+watch num:
+    is 5 -> echo "works"

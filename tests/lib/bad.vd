@@ -1,0 +1,2 @@
+define bad():
+  give 1 / 0

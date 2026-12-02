@@ -4,7 +4,7 @@ import os, errno
 import math
 import sys
 sys.path.insert(0, os.getcwd())
-from void_lexer import void_error, run_lexer
+from void_lexer import void_error, run_lexer, set_error_file, get_error_file
 from void_parser import parse
 from void_common import type_name, need, is_number
 from BUILTINS import BUILTIN_FUNC, BUILTINS
@@ -21,6 +21,8 @@ pending_enters = []
 running_reactions = False
 stop_requested = False
 current_subject = None
+loaded_files = set()
+main_dir = ""
 
 def show(value):                         
     if isinstance(value, bool):              
@@ -155,6 +157,8 @@ def call_function(node):
     current_scope = kitchen
     current_globals = func["globals"]
     result = None
+    old_file = get_error_file()
+    set_error_file(func.get("file"))
     for statement in func["body"]:
         outcome = run_statement(statement)
         if isinstance(outcome, dict) and "gave" in outcome:
@@ -165,6 +169,7 @@ def call_function(node):
     call_depth = call_depth - 1
     if owns_drain:
         drain_queue()
+    set_error_file(old_file)
     return result
 
 def copy_value(v):
@@ -375,6 +380,69 @@ def evaluate(node):
         return target[idx]
 
     void_error(f"Internal error: unknown node type '{kind}'")
+
+def expand_loads(tree, file_path, stack=None, loaded_files=None, main_dir=None, current_label=None):
+    abs_file = os.path.abspath(file_path)
+    if main_dir is None:
+        main_dir = os.path.dirname(abs_file)
+    if stack is None:
+        stack = [abs_file]
+    if loaded_files is None:
+        loaded_files = {abs_file}
+
+    result = []
+
+    for node in tree:
+        if node["type"] != "LoadStatement":
+            node["file"] = current_label
+            result.append(node)
+        else:
+            raw_path = node["path"]
+            line_num = node.get("line")
+
+            # Make sure errors for this load statement point to the file containing the load
+            set_error_file(current_label)
+
+            full = os.path.normpath(os.path.join(os.path.dirname(abs_file), raw_path))
+            label = os.path.relpath(full, main_dir)
+
+            # Circular load check
+            if full in stack:
+                void_error(f"Circular load of '{label}'", line_num)
+
+            # Already loaded check
+            if full in loaded_files:
+                continue
+
+            loaded_files.add(full)
+
+            # Read file
+            try:
+                with open(full, encoding="utf-8") as f:
+                    source = f.read()
+            except FileNotFoundError:
+                void_error(f"Cannot load '{raw_path}': file not found", line_num)
+            except IsADirectoryError:
+                void_error(f"Cannot load '{raw_path}': is a directory", line_num)
+            except PermissionError:
+                void_error(f"Cannot load '{raw_path}': permission denied", line_num)
+            except OSError as e:
+                void_error(f"Cannot load '{raw_path}': {e}", line_num)
+            except UnicodeDecodeError:
+                void_error(f"Cannot load '{raw_path}': is not valid UTF-8 text", line_num)
+
+            # Parse loaded file (syntax errors inside it should show `label`)
+            old_file = get_error_file()
+            set_error_file(label)
+            token_list = run_lexer(source)
+            subtree = parse(token_list)
+            set_error_file(old_file)
+
+            expanded = expand_loads(subtree, full, stack + [full], loaded_files, main_dir, current_label=label)
+            result.extend(expanded)
+
+    set_error_file(None)
+    return result
 
 def check_rule(node, case, in_state):
     if case["pattern_type"] == "on" and case["pattern"] == "enter":
@@ -696,12 +764,14 @@ def run(tree):
                 void_error(f"'{func_name}' is a built-in function", func["line"])
             name = func["name"]
             if func["name"] in functions:
+                set_error_file(func.get("file"))
                 void_error(f"Function {name} is already defined", func["line"])
             else:
                 functions[name] = func
     for node in tree:
         kind = node["type"]
         if kind == "WatchBlock":
+            set_error_file(node.get("file"))
             check_watch_block(node)
             register_watch_block(node)
             #enter the first state
@@ -715,31 +785,40 @@ def run(tree):
                 run_watch_cases(node, memory[node["target"]])
                 drain_queue()
         elif kind == "AssignStatement":
+            set_error_file(node.get("file"))
             value = copy_value(evaluate(node["value"]))
             update_memory(node["name"], value)
         elif kind == "EchoStatement":
+            set_error_file(node.get("file"))
             print(show(evaluate(node["value"])))
         elif kind == "FunctionDef":
+            set_error_file(node.get("file"))
             pass
         elif node["type"] == "IndexAssign":
+            set_error_file(node.get("file"))
             run_index_assign(node)
         elif node["type"] == "AppendStatement":
+            set_error_file(node.get("file"))
             run_append_statement(node)
         elif node["type"] == "RemoveStatement":
+            set_error_file(node.get("file"))
             run_remove_statement(node)
         elif node["type"] == "EachStatement":
+            set_error_file(node.get("file"))
             run_each(node)
 
         else:
             if kind == "CallNode":
+                set_error_file(node.get("file"))
                 call_function(node)
             else:
                 evaluate(node)
+    set_error_file(None)
     start_reactive_loop()
-
 
 #===== Void main =====
 def main():
+    global main_dir
     path = sys.argv[1] if len(sys.argv) > 1 else "calculator.vd"
     try:
         with open(path, "r", encoding="utf-8") as source_file:
@@ -747,8 +826,10 @@ def main():
     except FileNotFoundError:
         void_error(f"Cannot find the file '{path}'")
 
+    main_dir = os.path.dirname(os.path.abspath(path))
     token_list = run_lexer(source)
     syntax_tree = parse(token_list)
+    syntax_tree = expand_loads(syntax_tree, path)
     run(syntax_tree)
 
 

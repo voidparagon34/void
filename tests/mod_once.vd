@@ -1,0 +1,3 @@
+load "lib/noisy.vd"
+load "lib/noisy.vd"
+echo "done"

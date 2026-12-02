@@ -1,0 +1,2 @@
+x = "a"
+load "lib/#(x).vd"

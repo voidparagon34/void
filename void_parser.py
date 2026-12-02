@@ -106,6 +106,22 @@ def parse(token_list):
             tree.append(parse_statement())
     return tree
 
+def parse_load():
+    global pos, in_function
+    if in_function or loop_depth > 0:
+        parse_error("'load' can only be used at the top level")
+    line = current_line()
+    pos += 1
+    if not peek().startswith("[STRING "):
+        parse_error("Expected a text path after 'load'")
+    path = get_value(peek())
+    if "#(" in path:
+        parse_error("The path after 'load' must be plain text")
+    else:
+        pos += 1
+        end_of_statement()
+        return {"type": "LoadStatement", "path": path, "line": line}
+
 def parse_define():
     global pos, loop_depth
     global in_function
@@ -259,6 +275,9 @@ def parse_statement():
     
     if token == KEYWORDS["remove"]:
         return parse_remove_statement()
+
+    if token == KEYWORDS["load"]:
+        return parse_load()
 
     if token == KEYWORDS["each"]:
         line = current_line()
