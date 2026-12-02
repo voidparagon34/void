@@ -1,9 +1,0 @@
-total = 0
-
-watch input:
-    on.line is "end" -> 
-        echo total
-        stop
-    
-    on.line where line is num -> total = total + line as num
-

@@ -1,16 +1,16 @@
 syntax void "\.vd$"
 
 # Functions
-color cyan "\<(echo|input)\>"
+color cyan "\<(echo|input|load)\>"
 
 # Keywords
-color red "\<(go|stop|define|give)\>"
+color red "\<(go|stop|define|give|break)\>"
 
 # Bool
 color brightblue "\<(true|false)\>"
 
 # Keywords
-color brightmagenta "\<(watch|on|is|where|state|random|to|as|and|or|in|not)\>"
+color brightmagenta "\<(watch|on|is|where|state|random|to|as|and|or|in|not|each|from|append|remove|global)\>"
 
 # Strings
 color green ""([^"\])*""
