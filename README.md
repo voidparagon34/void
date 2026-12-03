@@ -18,14 +18,15 @@
 ## Requirements
 
 • Python 3.8+ (Tested on Python 3.11 and 3.14).
+
 • Zero third-party runtime dependencies (only setuptools if installing the void CLI command).
 
 ## Installation & Run Commands
 
 • One-time CLI setup:
 ```bash
-git clone https://github.comvoidparagon34/void.git
-cd void-language
+git clone https://github.com/voidparagon34/void.git
+cd void
 pip install -e . --no-build-isolation
 ```
 
