@@ -1,26 +1,45 @@
 {
   "$schema": "vscode://schemas/vscode-extensions",
-  "name": "void",
-  "publisher": "void-dev",
-  "displayName": "Void",
-  "version": "0.0.1",
-  "engines": { "vscode": "^1.70.0" },
+  "name": "void-reactive-lang",
+  "publisher": "void-org",
+  "displayName": "Void (.vd) - Reactive Scripting",
+  "version": "1.0.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com"
+  },
+  "engines": {
+    "vscode": "^1.70.0"
+  },
   "icon": "./icons/v-logo-512.png",
-  "description": "Void programming language support for Visual Studio Code",
+  "description": "Syntax highlighting and language support for the Void programming language",
+  "categories": [
+    "Programming Languages"
+  ],
   "contributes": {
-    "languages": [{
-      "id": "void",
-      "aliases": ["Void"],
-      "extensions": [".vd"],
-      "icon": {
-        "dark": "./icons/void_logo_plain.svg",
-        "light": "./icons/void_logo_plain.svg"
+    "languages": [
+      {
+        "id": "void",
+        "aliases": [
+          "void"
+        ],
+        "extensions": [
+          ".vd"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "dark": "./icons/v-logo-512.png",
+          "light": "./icons/v-logo-512.png"
+        }
       }
-    }],
-    "grammars": [{
-      "language": "void",
-      "scopeName": "source.void",
-      "path": "./syntaxes/void.tmLanguage.json"
-    }]
+    ],
+    "grammars": [
+      {
+        "language": "void",
+        "scopeName": "source.void",
+        "path": "./syntaxes/void.tmLanguage.json"
+      }
+    ]
   }
 }

@@ -1,12 +1,30 @@
 {
   "scopeName": "source.void",
   "patterns": [
-    { "match": "\\b(echo|input|load)\\b", "name": "support.function.void" },
-    { "match": "\\b(go|stop|define|give|break)\\b", "name": "keyword.control.void" },
+    { "match": "//.*$", "name": "comment.line.double-slash.void" },
+    {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.void",
+      "patterns": [
+        { "match": "\\\\[n\"\\\\]", "name": "constant.character.escape.void" },
+        {
+          "begin": "#\\(",
+          "end": "\\)",
+          "name": "meta.embedded.expression.void",
+          "patterns": [
+            { "include": "$self" }
+          ]
+        }
+      ]
+    },
+    { "match": "\\b\\d+(?:\\.\\d+)?\\b", "name": "constant.numeric.void" },
     { "match": "\\b(true|false)\\b", "name": "constant.language.void" },
-    { "match": "\\b(watch|on|is|where|state|random|to|as|and|or|in|not|global|each|from|append|remove)\\b", "name": "keyword.other.void" },
-    { "match": "\"[^\"]*\"", "name": "string.quoted.double.void" },
-    { "match": "//.*$", "name": "comment.line.double_slash.void" },
-    { "match": "(?:->|==|!=|<=|>=|\\%|\\|\\||<|>|-|\\*|/|\\+|\\=)", "name": "keyword.operator.void" }
+    { "match": "\\b(echo|input|load)\\b", "name": "keyword.other.special.void" },
+    { "match": "\\b(go|stop|define|give|break|each|watch|on|state)\\b", "name": "keyword.control.void" },
+    { "match": "\\b(is|where|random|to|as|and|or|in|not|global|from|append|remove|at)\\b", "name": "keyword.other.void" },
+    { "match": "\\b(size|upper|lower|trim|split|join|replace|abs|floor|round|min|max|read_file|read_lines|write_file|append_file|file_exists|num|text)\\b", "name": "support.function.builtin.void" },
+    { "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()", "name": "entity.name.function.void" },
+    { "match": "(?:->|==|!=|<=|>=|%|<|>|-|\\*|/|\\+|=)", "name": "keyword.operator.void" }
   ]
 }

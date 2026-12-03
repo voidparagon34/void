@@ -92,11 +92,13 @@ watch input:
 
 • See [examples/starship.vd](examples/starship.vd) for a void terminal game.
 
+
 ## Documentation & Editor Support
 
-• See [docs/LANGUAGE.md](docs/LANGUAGE.md) for the complete language reference.
+- See [docs/LANGUAGE.md](docs/LANGUAGE.md) for the complete language reference.
 
-• A VS Code void language extension will soon be available for install for the language syntax coloring.
+- Install the official **[Void (.vd) - Reactive Scripting](https://visualstudio.com)** extension in VS Code for syntax highlighting, `.vd` file icons, and auto-indentation (or install `editors/vscode-void/void-reactive-lang-1.0.0.vsix` offline).
+
 
 ## License
 
