@@ -23,26 +23,42 @@
 
 ## Installation & Run Commands
 
-• One-time CLI setup:
+### Requirements
+
+- Python 3.8 or newer
+- setuptools for package installation
+- No third-party runtime dependencies
+
+### Install the CLI
+
+Clone the repository and install the package once:
+
 ```bash
 git clone https://github.com/voidparagon34/void.git
 cd void
-pip install -e . --no-build-isolation
+python3 -m pip install -e . --no-build-isolation
 ```
 
-• Commands:
+The editable install provides the `void` command. A normal wheel installation also packages all required interpreter modules.
+
+### Run programs
+
 ```bash
-void examples/hello.vd      # run a program
-void --help                 # show usage
-void --version              # show version
-python3 run_tests.py -v     # run the test suite
+void examples/calculator.vd
+void --help
+void --version
+python3 run_tests.py -v
 ```
-• To run without installing:
+
+Run an example directly without installing the CLI:
+
 ```bash
-(./void_walker.py program.vd
-#or
-python3 void_walker.py program.vd).
+./void_walker.py examples/calculator.vd
+# or
+python3 void_walker.py examples/calculator.vd
 ```
+
+`void_walker.py` must be run from an environment where the repository's Python modules are available.
 
 ## Tutorial: 'Calculator.vd'
 
@@ -101,7 +117,10 @@ watch input:
 
 - See [docs/LANGUAGE.md](docs/LANGUAGE.md) for the complete language reference.
 
-- Install the official **[Void (.vd) - Reactive Scripting](https://visualstudio.com)** extension in VS Code for syntax highlighting, `.vd` file icons, and auto-indentation (or install `editors/vscode-void/void-reactive-lang-1.0.0.vsix` offline).
+- Install the **Void (.vd) - Reactive Scripting** extension from the VS Code Extensions view or install the packaged VSIX offline:
+  `code --install-extension editors/vscode-void/void-reactive-lang-1.0.0.vsix`
+
+  The VSIX provides syntax highlighting, `.vd` file icons, language configuration, and auto-indentation.
 
 
 ## License

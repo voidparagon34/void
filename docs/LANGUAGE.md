@@ -23,6 +23,7 @@ python void_walker.py (program.vd)
 | 0 | the program finished normally |
 | 1 | a Void error (shown as `[VOID ERROR]: ...`) |
 | 2 | bad command line, or an internal error in Void itself |
+| 130 | interrupted by the keyboard (`Ctrl+C`) |
 
 A program runs from top to bottom. If it contains a `watch input:` block it then
 keeps reading typed lines until the input ends (Ctrl+D) or the program runs `stop`.
@@ -55,6 +56,8 @@ These cannot be used as variable names:
 **Text escapes:** `\n` (new line), `\"` (a quote), `\\` (a backslash). Any other `\x` is an error.
 **Interpolation:** `"Total: #(a + b)"` puts the value of an expression into text.
 
+Text and lists both support whole-number indexing. `"hello"[0]` gives `"h"`; `items[2]` reads the third list item. Negative indexes are invalid, and an index at or beyond the length is an error.
+
 **How values print** (`echo`, `#(...)`):
 - whole numbers as they are; decimals with up to 15 significant digits and no trailing zeros
   (`6 / 3` prints `2`, `0.1 + 0.2` prints `0.3`)
@@ -71,7 +74,7 @@ From tightest to loosest binding:
 | Level | Forms |
 |---|---|
 | 1 | calls `f(x)`, indexing `x[i]`, parentheses |
-| 2 | `x as num`, `x as text` | `x as bool`
+| 2 | `x as num`, `x as text`, `x as bool` |
 | 3 | unary `-x`, `random A to B` |
 | 4 | `*  /  %` |
 | 5 | `+  -` |
@@ -85,30 +88,30 @@ From tightest to loosest binding:
 - `==` and `!=` never mix types: `1 == "1"` is `false`. Lists compare item by item.
 - `and`, `or`, `not` need true/false values. `and` and `or` stop early when the answer is known.
 - `a in b`: for texts, is `a` inside `b` (an empty `a` is `false`); for a list, is `a` one of its items.
-- `x as num` converts text such as `" -12 "` or `"1.5"` to a number, and fails on anything else.
-  `x as text` turns any value into text.
-  `x as bool` turns values into bool.
-- `x is num` is `true` when `x` is a number, or text that `as num` would accept.
-  `x is bool` is `true` when `x` is a boolean, and `false` when it is not.
+- `x as num` converts a number unchanged or converts trimmed text accepted by the number parser to a number. It rejects invalid text, leading or trailing decimal dots, and non-ASCII digits.
+  `x as text` converts any value to its printable text form: lists use Void list syntax, booleans print `true` or `false`, and decimals use up to 15 significant digits.
+  `x as bool` returns a boolean unchanged, trims and case-folds text before accepting `"true"` or `"false"`, converts number `1` to `true` and `0` to `false`, and rejects lists or every other value.
+- `x is num` is `true` for a number or text accepted by `as num`. `x is text` is `true` only for text. `x is string` is accepted as an alias for `x is text`. `x is bool` and `x is list` test their corresponding runtime types. Negate any test with `is not`, for example `x is not text`.
 - `random A to B` gives a whole number from `A` to `B`, both included. `A` and `B` are sums, must be whole numbers, and `A` must not exceed `B`.
 
 ## 5. Statements
 
 ```
 name = expression              assign
+name[index] = expression       change a list item or nested list item
 echo expression                print a line
-items[2] = expression          change a list item (nested: grid[0][1] = 5)
-append expression to items     add to the end of a list
-remove at 1 from items         remove the item at a position (the first item is position 0)
-each item in items:            repeat for every item of a list or character of a text
+append expression to items     add a copied value to the end of a list
+remove at index from items     remove a whole-number list position
+each item in items:            repeat over a list or each character of text
     echo item
-each num in 1 to 10:           repeat for every item in the given range of 1 to 10, including both numbers
-    echo item
+each num in 1 to 10:          inclusive range, also descending if start is larger
+    echo num
 break                          leave the innermost each loop
 ```
 
-A bad list position is an error: `Index 5 is out of range for a list of size 1`. A list is **copied**
-when stored in a variable or passed to a function, so `b = a` never shares one list between two names.
+Ranges accept whole-number bounds, include both bounds, and count downward when the first bound is larger. Loop variables are assigned for each item. Text loops expose one-character text values. An append or remove target must be a list; an append cannot append to a text or number.
+
+A bad list or text position is an error. A list is recursively copied when assigned, appended, passed to a function, or returned through function data flow, so separate names do not share nested list storage by assignment alone.
 
 ## 6. Reactions: `watch`
 
@@ -203,7 +206,9 @@ Always available; they cannot be redefined.
 | `write_file(path, text)`, `append_file(path, text)` | nothing (a statement) |
 | `file_exists(path)` | `true` or `false` |
 
-File errors are Void errors such as `Cannot read 'x.txt': file not found`.
+File errors are Void errors such as `Cannot read 'x.txt': file not found`. `read_lines(path)` removes line terminators and returns a text list. `write_file(path, text)` replaces a UTF-8 text file, while `append_file(path, text)` adds text without adding an implicit newline. `file_exists(path)` reports whether the path exists, including directories.
+
+`abs(n)`, `floor(n)`, and `round(n)` require numbers. `floor(n)` returns the greatest whole-number value not greater than `n`. `round(n)` adds `0.5` and floors the result, rounding ties toward positive infinity; for example, `round(2.5)` gives `3` and `round(-2.5)` gives `-2`.
 
 ## 10. Modules: `load`
 
@@ -213,7 +218,16 @@ Errors inside a loaded file name it: `(lib/util.vd, line 3)`.
 
 ## 11. Errors
 
-Every error looks like `[VOID ERROR]: message (line N)`. Void never ends with a Python traceback; an unexpected failure is reported as `Internal error` with exit code 2.
+Every error looks like `[VOID ERROR]: message (line N)`. Void never ends with a Python traceback. An unexpected interpreter failure is reported as `Internal error` with exit code 2.
+
+CLI exit codes are:
+
+- `0`: normal completion or successful `--help`/`--version` invocation
+- `1`: a normal Void language or file error
+- `2`: invalid CLI usage or an internal interpreter failure
+- `130`: interrupted by the keyboard (`Ctrl+C`)
+
+Use `void --help` to show usage and `void --version` to print the version. `void` accepts exactly one `.vd` program path unless a help or version option is used.
 
 ## 12. Design rules and known limits
 
