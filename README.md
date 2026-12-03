@@ -15,6 +15,40 @@
   Programs in void watch variables, controls flow and actons using `is` and react to mutation in variables, events and state changes (state, on.enter, on.line, go).
 • Void v1.0 is strictly a tree-walking interpreter written in Python, with a C compiler planned for v2.0 and bootstrap planned for v3.0+.
 
+## Why Void?
+
+• Modern technology is divided across numerous programming languages, frameworks, platforms and development environments. Hardware, software, artificial intelligence, automation and emerging technologies often require different tools and specialised systems to communicate and operate together.
+
+• Void was conceived with a different vision: a unified programming language capable of becoming a common foundation for the technologies we build.
+
+• Rather than treating every technological domain as an isolated environment, Void aims to provide a consistent programming model through which systems can observe, respond, communicate and evolve together.
+
+• At its core, Void is reactive and state-driven. Programs watch variables, respond to events, evaluate conditions and transition between states. Instead of relying on conventional "if/else" branching and "while" loops, Void approaches control flow through reactions to changes and events.
+
+• This philosophy extends beyond ordinary software development.
+
+• Void's long-term vision is to become a foundation for:
+
+- Artificial Intelligence: systems that respond dynamically to events, changing information and evolving conditions.
+
+- Reactive Systems: software and automation that adapt their behaviour as their environment or internal state changes.
+
+- Hardware and Embedded Systems: a consistent programming model for devices, components and interconnected hardware.
+
+- Cross-Platform Development: reducing the fragmentation between technologies through a shared language and execution model.
+
+- Brain–Computer Interfaces and Neural Technology: future systems that interpret neural signals and translate them into interactions with external devices.
+
+- Emerging Technologies: new forms of computing and interaction that may not yet have established programming conventions.
+
+• The ultimate ambition is not simply to create another programming language. It is to reduce the boundaries between technological domains and provide a common foundation upon which they can interact.
+
+• One language. One reactive foundation. An interconnected technological ecosystem.
+
+• Void is still in its early stages. Version 1.0 is a Python-based tree-walking interpreter. Future development aims to introduce native compilation through C in v2.0, followed by bootstrapping in v3.0 and beyond.
+
+• These are long-term goals, not existing v1.0 capabilities. The project will evolve towards this vision incrementally.
+
 ## Requirements
 
 • Python 3.8+ (Tested on Python 3.11 and 3.14).
@@ -122,6 +156,61 @@ watch input:
 
   The VSIX provides syntax highlighting, `.vd` file icons, language configuration, and auto-indentation.
 
+## Contributing to Void
+
+Void is an evolving open-source project, and contributions from developers, researchers and enthusiasts are welcome.
+
+Whether you're interested in improving the interpreter, refining the language design, expanding its documentation, creating examples or exploring new applications, your contributions can help shape the future of Void.
+
+- Ways to Contribute
+
+Contributions may include:
+
+- Bug Reports: Identify unexpected behaviour, interpreter errors or inconsistencies between the documentation and implementation.
+
+- Language Design: Suggest improvements to Void's syntax, semantics, features and overall architecture.
+
+- Interpreter Development: Improve the lexer, parser, interpreter, runtime or other components.
+
+- Documentation: Correct errors, clarify explanations and expand the language reference.
+
+- Examples and Projects: Create useful Void programs that demonstrate its capabilities.
+
+- Editor Support: Improve syntax highlighting, file icons, indentation and development tools.
+
+- Testing: Add test cases, identify edge cases and help improve reliability.
+
+• How to Contribute
+
+1. Explore the repository and familiarise yourself with the language reference.
+
+2. Check existing issues to see whether your proposed contribution has already been discussed.
+
+3. For bugs, suggestions or significant language changes, open a GitHub Issue to explain your proposal before beginning substantial work.
+
+4. For code or documentation contributions, fork the repository and create a separate branch for your changes.
+
+5. Make your changes and run the existing test suite.
+
+6. Submit a Pull Request describing what you changed, why you changed it and any relevant tests.
+
+• All contributions are subject to review before being incorporated into the project.
+
+- Before Proposing Major Changes
+
+• Void has an evolving design philosophy centred on reactive, state-driven programming.
+
+• Proposals involving new syntax, language semantics, control flow or major architectural changes should explain their intended behaviour and how they fit into Void's existing design.
+
+• Please discuss significant changes before implementing them. This helps maintain consistency and avoids unnecessary work.
+
+- A Note to Contributors
+
+Void is an ambitious project, and its development will take time.
+
+You don't need to contribute something enormous to make a difference. A useful bug report, a well-written example, a documentation correction or a thoughtful design discussion can all help move the project forward.
+
+Thank you for taking an interest in Void and helping shape what it can become.
 
 ## License
 
