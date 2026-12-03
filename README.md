@@ -24,7 +24,7 @@
 
 • One-time CLI setup:
 ```bash
-git clone https://github.com<your-username>/void.git
+git clone https://github.comvoidparagon34/void.git
 cd void-language
 pip install -e . --no-build-isolation
 ```
@@ -88,12 +88,14 @@ watch input:
 ## Examples Folder
 
 • See [tests](tests) for small tested examples of void programs.
+
 • See [examples/starship.vd](examples/starship.vd) for a void terminal game.
 
 ## Documentation & Editor Support
 
 • See [docs/LANGUAGE.md](docs/LANGUAGE.md) for the complete language reference.
-• A VS Code void language extension will soon be available for install for thr language syntax coloring.
+
+• A VS Code void language extension will soon be available for install for the language syntax coloring.
 
 ## License
 
