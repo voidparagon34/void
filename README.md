@@ -24,7 +24,7 @@
 
 • One-time CLI setup:
 ```bash
-git clone https://github.com<your-username>/void-language.git
+git clone https://github.com<your-username>/void.git
 cd void-language
 pip install -e . --no-build-isolation
 ```
