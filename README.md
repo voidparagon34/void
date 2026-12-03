@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/PNG/v-logo-256.png" alt="Void Logo" width="280">
+  <img src="./icons/v-logo-512.png" alt="Void Logo" width="280">
 </p>
 
 <h1 align="center">Void</h1>
