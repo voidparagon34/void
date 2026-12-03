@@ -75,15 +75,19 @@ watch input:
         on.line where line is num and op is add ->
             line = line as num
             echo "The answer is #(num1 + line)"
+            stop
         on.line where line is num and op is sub ->
             line = line as num
             echo "The answer is #(num1 - line)"
+            stop
         on.line where line is num and op is mul ->
             line = line as num
             echo "The answer is #(num1 * line)"
+            stop
         on.line where line is num and op is div ->
             line = line as num
             echo "The answer is #(num1 / line)"
+            stop
 ```
 
 ## Examples Folder
