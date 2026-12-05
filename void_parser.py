@@ -886,6 +886,31 @@ def parse_primary():
         pos += 1
         return {"type": "TemplateNode", "parts": parts}
 
+    if token == "[SYMBOL {]":
+        line = current_line()
+        pos += 1
+        entries = []
+        if peek() != "[SYMBOL }]":
+            while True:
+                key = parse_expression()
+                if peek() != "[SYMBOL :]":
+                    parse_error("Missing column ':' after dictionary key")
+                pos += 1
+                if peek() == "[SYMBOL }]":
+                    parse_error("Expected a value after the colon")
+                value = parse_expression()
+                entries.append([key, value])
+                if peek() == "[SYMBOL ,]":
+                    pos += 1
+                    if peek() == "[SYMBOL }]":
+                        parse_error("Expected a key after the comma")
+                else:
+                    break
+        if peek() != "[SYMBOL }]":
+            parse_error("Missing closing curly bracket '}'")
+        pos += 1
+        return {"type": "DictNode", "entries": entries, "line": line}
+
     if token == "[SYMBOL []":
         line = current_line()
         pos += 1

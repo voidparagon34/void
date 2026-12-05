@@ -55,7 +55,7 @@ KEYWORDS = {
 
 DIGITS = "0123456789"
 LETTERS_AND_DIGITS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
-SINGLE_SYMBOLS = "=+-*/%():<>.,[]"
+SINGLE_SYMBOLS = "=+-*/%():<>.,[]{}"
 DOUBLE_SYMBOLS = ["->", ">=", "<=", "==", "!="]
 
 
