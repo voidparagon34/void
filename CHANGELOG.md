@@ -10,9 +10,9 @@
 
 • Write: d["x"] = 5 creates or updates the key. It nests with lists: d["rows"][0] = 1. It calls assign on the root, so a watch d: reacts, as with lists.
 
-• Remove: remove at "x" from d, using your existing word. append on a dictionary is an error.
+• Remove: remove at "x" from d, using existing word. append on a dictionary is an error.
 
-• Other tools: "x" in d checks keys. size(d) gives the entry count. keys(d) and values(d) return lists. each k in d: loops over keys, in insertion order. Write that last point in LANGUAGE.md, because programs will depend on it.
+• Other tools: "x" in d checks keys. size(d) gives the entry count. keys(d) and values(d) return lists. each k in d: loops over keys, in insertion order.
 
 • Display: {"a": 1, "b": [2]}. Dictionaries copy on store, and == ignores order. type_name gives dictionary.
 
