@@ -1,3 +1,4 @@
+![tests](https://github.com/voidparagon34/void/actions/workflows/tests.yml/badge.svg)
 <p align="center">
   <img src="editors/vscode-void/icons/v-logo-512.png" alt="Void Logo" width="280">
 </p>

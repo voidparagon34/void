@@ -9,6 +9,8 @@ class BUILTIN_FUNC:
         line = node["line"]
         if isinstance(val, (list, str)):
             return len(val)
+        elif isinstance(val, dict):
+            return len(val)
         void_error(f"Cannot take the size of {type_name(val)}", line)
 
     @staticmethod
@@ -135,6 +137,21 @@ class BUILTIN_FUNC:
         need(args[0], "text", "file_exists", line)
         return os.path.exists(args[0])
 
+    @staticmethod
+    def builtin_keys(args, node):
+        val = args[0]
+        line = node["line"]
+        if isinstance(val, dict):
+            return list(val.keys())
+        void_error(f"Cannot take keys of {type_name(val)}", line)
+
+    @staticmethod
+    def builtin_values(args, node):
+        val = args[0]
+        line = node["line"]
+        if isinstance(val, dict):
+            return list(val.values())
+        void_error(f"Cannot take values of {type_name(val)}", line)
 
 BUILTINS = {
     "size": (1, BUILTIN_FUNC.builtin_size),
@@ -154,4 +171,6 @@ BUILTINS = {
     "write_file": (2, BUILTIN_FUNC.builtin_write_file),
     "append_file": (2, BUILTIN_FUNC.builtin_append_file),
     "file_exists": (1, BUILTIN_FUNC.builtin_file_exists),
+    "keys": (1, BUILTIN_FUNC.builtin_keys),
+    "values": (1, BUILTIN_FUNC.builtin_values),
 }

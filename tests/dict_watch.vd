@@ -1,0 +1,4 @@
+d = {}
+watch d:
+    is {"k": 1} -> echo "set"
+d["k"] = 1

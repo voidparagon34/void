@@ -51,7 +51,8 @@ These cannot be used as variable names:
 | number | `42`, `-7`, `1.5` | decimals need digits on both sides (`.5` and `5.` are errors) |
 | text | `"hello"` | one line, in double quotes |
 | true/false | `true`, `false` | |
-| list | `[1, "a", [2]]` | items can be any value, including lists |
+| list | `[1, "a", [2]]` | items can be any value, including lists and dictionaries |
+| dictionary | `{"name": "void", "list": [1, 2, 3]}` | dict entries can be any value, including dictionaries and lists |
 
 **Text escapes:** `\n` (new line), `\"` (a quote), `\\` (a backslash). Any other `\x` is an error.
 **Interpolation:** `"Total: #(a + b)"` puts the value of an expression into text.
@@ -63,6 +64,7 @@ Text and lists both support whole-number indexing. `"hello"[0]` gives `"h"`; `it
   (`6 / 3` prints `2`, `0.1 + 0.2` prints `0.3`)
 - `true` and `false` in lower case
 - lists as `[1, "a", [2]]`, with text in quotes
+- dictionaries as `{"key": "value"}` with text in quotes
 
 Numbers are stored as binary floating point when they have a decimal part, so
 `0.1 + 0.2 == 0.3` is `false`.
@@ -99,9 +101,10 @@ From tightest to loosest binding:
 ```
 name = expression              assign
 name[index] = expression       change a list item or nested list item
+name["key"] = "value"          change a dictionary key or insert a new entry
 echo expression                print a line
 append expression to items     add a copied value to the end of a list
-remove at index from items     remove a whole-number list position
+remove at index from items     remove a whole-number list position and a dictionary entry
 each item in items:            repeat over a list or each character of text
     echo item
 each num in 1 to 10:          inclusive range, also descending if start is larger
@@ -195,7 +198,7 @@ Always available; they cannot be redefined.
 
 | Call | Gives |
 |---|---|
-| `size(x)` | the number of items in a list or characters in a text |
+| `size(x)` | the number of items in a list, number of entries in a dictionary or characters in a text |
 | `upper(t)`, `lower(t)`, `trim(t)` | the text in upper case, lower case, or without surrounding spaces |
 | `split(t, sep)` | a list of texts (`sep` may not be empty) |
 | `join(list, sep)` | one text; every item must be text |
@@ -205,6 +208,8 @@ Always available; they cannot be redefined.
 | `read_file(path)`, `read_lines(path)` | the whole file as text / as a list of lines |
 | `write_file(path, text)`, `append_file(path, text)` | nothing (a statement) |
 | `file_exists(path)` | `true` or `false` |
+| `keys(dict)` | a list of the keys in a dictionary |
+| `values(dict)` | a list of the values in a dictionary |
 
 File errors are Void errors such as `Cannot read 'x.txt': file not found`. `read_lines(path)` removes line terminators and returns a text list. `write_file(path, text)` replaces a UTF-8 text file, while `append_file(path, text)` adds text without adding an implicit newline. `file_exists(path)` reports whether the path exists, including directories.
 

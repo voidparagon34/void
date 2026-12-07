@@ -896,6 +896,8 @@ def parse_primary():
                 if peek() != "[SYMBOL :]":
                     parse_error("Missing column ':' after dictionary key")
                 pos += 1
+                if peek() == "[SYMBOL ,]":
+                    parse_error("Expected a value after the colon")
                 if peek() == "[SYMBOL }]":
                     parse_error("Expected a value after the colon")
                 value = parse_expression()

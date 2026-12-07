@@ -46,6 +46,13 @@ def show(value):
             items.append(show(item))
         return f"[{', '.join(items)}]"
 
+    if isinstance(value, dict):
+        entries = ", ".join(
+            f"{key_text(k)}: {key_text(v) if isinstance(v, str) else show(v)}"
+            for k, v in value.items()
+        )
+        return "{" + entries + "}"
+
     return str(value)                    
 
 def void_equal(a, b):
@@ -59,6 +66,8 @@ def void_equal(a, b):
                 return True
             else:
                 return False
+    elif isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(void_equal(a[k], b[k]) for k in a)
     return type_name(a) == type_name(b) and a == b
 
 
@@ -184,6 +193,8 @@ def call_function(node):
 def copy_value(v):
     if isinstance(v, list):
         return [copy_value(item) for item in v]
+    elif isinstance(v, dict):
+        return {k: copy_value(v) for k, v in v.items()}
     return v
 
 def run_index_assign(node):
@@ -193,31 +204,58 @@ def run_index_assign(node):
     while target["type"] == "IndexNode":
         index.append(target["index"])
         target = target["target"]
-    root = target["Value"]
+    root_name = target["Value"]
     index.reverse()
-    the_list = read_variable(root, line)
-    current = the_list
+    root = read_variable(root_name, line)
+    current = root
+
+    # Walk all intermediate indices
     for i in range(len(index) - 1):
-        idx = index[i]
-        if not isinstance(current, list):
-            void_error(f"Cannot index a number", line)
-        idx = evaluate(idx)
-        if not is_whole(idx):
-            void_error(f"A list index must be a whole number", line)
-        idx = int(idx)
-        if idx < 0 or idx >= len(current):
-            void_error(f"Index {idx} is out of range for a list of size {len(current)}", line)
-        current = current[idx]
-    if not isinstance(current, list):
-        void_error(f"Cannot index a number", line)
-    last_index = evaluate(index[-1])
-    if not is_whole(last_index):
-        void_error(f"A list index must be a whole number", line)
-    last_index = int(last_index)
-    if last_index < 0 or last_index >= len(current):
-        void_error(f"Index {last_index} is out of range for a list of size {len(current)}", line)
-    current[last_index] = copy_value(evaluate(node["value"]))
-    assign(root, the_list)
+        idx = evaluate(index[i])
+        if isinstance(current, list):
+            if not is_whole(idx):
+                void_error("A list index must be a whole number", line)
+            idx = int(idx)
+            if idx < 0 or idx >= len(current):
+                void_error(f"Index {idx} is out of range for a list of size {len(current)}", line)
+            current = current[idx]
+        elif isinstance(current, dict):
+            if isinstance(idx, str):
+                key = idx
+            elif is_whole(idx):
+                key = int(idx)
+            else:
+                void_error("Dictionary keys must be text or whole numbers", line)
+
+            if key not in current:
+                void_error(f"Key {key_text(key)} not found", line)
+            current = current[key]
+        else:
+            void_error("Cannot assign into a number", line)
+
+    # Handle the final index assignment
+    last_idx = evaluate(index[-1])
+    val = copy_value(evaluate(node["value"]))
+
+    if isinstance(current, list):
+        if not is_whole(last_idx):
+            void_error("A list index must be a whole number", line)
+        last_idx = int(last_idx)
+        if last_idx < 0 or last_idx >= len(current):
+            void_error(f"Index {last_idx} is out of range for a list of size {len(current)}", line)
+        current[last_idx] = val
+    elif isinstance(current, dict):
+        if isinstance(last_idx, str):
+            key = last_idx
+        elif is_whole(last_idx):
+            key = int(last_idx)
+        else:
+            void_error("Dictionary keys must be text or whole numbers", line)
+        current[key] = val
+    else:
+        void_error("Cannot assign into a number", line)
+
+    assign(root_name, root)
 
 def read_variable(name, line):
     if name in current_globals:
@@ -228,6 +266,11 @@ def read_variable(name, line):
         if name not in current_scope:
             void_error(f"Undefined variable '{name}' found", line)
         return current_scope[name]
+
+def key_text(key):
+    if isinstance(key, str):
+        return '"' + key + '"'
+    return str(key)
 
 def evaluate(node):
     global current_scope
@@ -351,6 +394,13 @@ def evaluate(node):
                 answer = (left != "" and left in right)
             else:
                 answer = False
+        elif isinstance(right, dict):
+            if is_whole(left):
+                left = int(left)
+            if not isinstance(left, str) or isinstance(left, int):
+                answer = False
+            else:
+                answer = left in right
         else:
             op_name = "not in" if node["negated"] else "in"
             void_error(f"Cannot use '{op_name}' on {type_name(left)} and {type_name(right)}", node["line"])
@@ -378,15 +428,44 @@ def evaluate(node):
         line = node["line"]
         target = evaluate(node["target"])
         index = evaluate(node["index"])
-        if not isinstance(target, (list, str)):
+        if isinstance(target, (list, str)):
+            idx = evaluate(node["index"])
+            if not is_whole(idx):
+                void_error("A list index must be a whole number", line)
+            idx = int(idx)
+            if idx < 0 or idx >= len(target):
+                void_error(f"Index {idx} is out of range for a list of size {len(target)}", line)
+            return target[idx]
+        elif isinstance(target, dict):
+            key = index
+            if isinstance(key, str):
+                key = key
+            elif is_whole(key):
+                key = int(key)
+            else:
+                void_error("Dictionary keys must be text or whole numbers", line)
+            if key not in target:
+                void_error(f"Key {key_text(key)} not found", line)
+            return target[key]
+        else:
             void_error(f"Cannot index a {type_name(target)}", line)
-        idx = evaluate(node["index"])
-        if not is_whole(idx):
-            void_error("A list index must be a whole number", line)
-        idx = int(idx)
-        if idx < 0 or idx >= len(target):
-            void_error(f"Index {idx} is out of range for a list of size {len(target)}", line)
-        return target[idx]
+
+    if kind == "DictNode":
+        line = node["line"]
+        entries = node["entries"]
+        result = {}
+        for key_node, value_node in entries:
+            key = evaluate(key_node)
+            if isinstance(key, str):
+                key = key
+            elif is_whole(key):
+                key = int(key)
+            else:
+                void_error("Dictionary keys must be text or whole numbers", node["line"])
+            if key in result:
+                void_error(f"Duplicate key '{key}' in dictionary", line)
+            result[key] = evaluate(value_node)
+        return result
 
     void_error(f"Internal error: unknown node type '{kind}'")
 
@@ -562,6 +641,8 @@ def run_append_statement(node):
     line = node["line"]
     name = node["name"]
     the_list = read_variable(name, line)
+    if isinstance(the_list, dict):
+        void_error("Cannot append to dictionary")
     if not isinstance(the_list, list):
         void_error(f"Cannot append to a number", line)
     value = evaluate(node["value"])
@@ -572,16 +653,27 @@ def run_remove_statement(node):
     line = node["line"]
     name = node["name"]
     the_list = read_variable(name, line)
-    if not isinstance(the_list, list):
+    if isinstance(the_list, list):
+        index = evaluate(node["index"])
+        if not is_whole(index):
+            void_error(f"A list index must be a whole number", line)
+        index = int(index)
+        if index < 0 or index >= len(the_list):
+            void_error(f"Index {index} is out of range for a list of size {len(the_list)}", line)
+        the_list.pop(index)
+        assign(name, the_list)
+    elif isinstance(the_list, dict):
+        index = evaluate(node["index"])
+        if isinstance(index, str):
+            index = index
+        elif is_whole(index):
+            index = int(index)
+        if index not in the_list:
+            void_error(f"Key '{index}' not found", line)
+        the_list.pop(index)
+        assign(name, the_list)
+    else:
         void_error(f"Cannot remove from a number", line)
-    index = evaluate(node["index"])
-    if not is_whole(index):
-        void_error(f"A list index must be a whole number", line)
-    index = int(index)
-    if index < 0 or index >= len(the_list):
-        void_error(f"Index {index} is out of range for a list of size {len(the_list)}", line)
-    the_list.pop(index)
-    assign(name, the_list)
 
 def pattern_matches(case, current_val):
     global current_subject
@@ -715,9 +807,13 @@ def run_each(node):
             items = range(start_int, end_int - 1, - 1)
     else:
         ls = evaluate(node["list"])
-        if not isinstance(ls, (list, str)):
+        if isinstance(ls, dict):
+            items = list(ls.keys())
+        elif isinstance(ls, (list, str)):
+            items = list(ls) if isinstance(ls, list) else ls
+        else:
             void_error(f"Cannot loop over {type_name(ls)}", line)
-        items = list(ls) if isinstance(ls, list) else ls
+            items = list(ls) if isinstance(ls, list) else ls
     for item in items:
         if stop_requested:
             break

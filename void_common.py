@@ -23,6 +23,8 @@ def type_name(value):
         return "number"
     if isinstance(value, list):
         return "list"
+    if isinstance(value, dict):
+        return "dictionary"
     return "text"
 
 def need(value, kind, name, line):
