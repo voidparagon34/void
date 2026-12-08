@@ -7,7 +7,7 @@
 
 <p align="center">
   A small, reactive, state-driven programming language.<br>
-  <strong>v1.0.0</strong>
+  <strong>v1.1.0</strong>
 </p>
 
 ## What Void Is (and Isn't Yet)
