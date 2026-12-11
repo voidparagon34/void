@@ -1,0 +1,3 @@
+watch input:
+    on.line is "y" -> echo "yes"
+    on.line is _ -> echo "no"

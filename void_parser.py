@@ -1,4 +1,3 @@
-from curses import error
 import token
 
 from void_lexer import KEYWORDS, run_lexer, void_error
@@ -13,7 +12,7 @@ ENDERS = {"GoStatement": "go", "StopStatement": "stop", "GiveStatement": "give",
 loop_depth = 0
 COMPARISON_OPS = ["[SYMBOL >]", "[SYMBOL <]", "[SYMBOL >=]", "[SYMBOL <=]",
                   "[SYMBOL ==]", "[SYMBOL !=]"]
-RESERVED_NAMES = ["input"]
+RESERVED_NAMES = ["input", "_"]
 
 
 def peek(offset=0):
@@ -555,17 +554,19 @@ def parse_is_test():
         right = parse_sum()
         negated = False
         return {"type": "InTest", "left": {"type": "SUBJECT", "line": line}, "right": right, "negated": negated, "line": line}
-    else:
-        if peek() == KEYWORDS["not"] and peek(1) == KEYWORDS["in"]:
-            pos += 2
-            right = parse_sum()
-            negated = True
-            return {"type": "InTest", "left": {"type": "SUBJECT", "line": line}, "right": right, "negated": negated, "line": line}
-    if peek() in COMPARISON_OPS:
+    elif peek() == KEYWORDS["not"] and peek(1) == KEYWORDS["in"]:
+        pos += 2
+        right = parse_sum()
+        negated = True
+        return {"type": "InTest", "left": {"type": "SUBJECT", "line": line}, "right": right, "negated": negated, "line": line}
+    elif peek() in COMPARISON_OPS:
         value = get_value(peek())
         pos += 1
         right = parse_sum()
         return {"type": "MathNode", "left": {"type": "SUBJECT", "line": line}, "operator": value, "right": right, "line": line}
+    elif peek() == "[NAME _]":
+        pos += 1
+        return {"type": "BOOL", "Value": True}
     else:
         right = parse_sum()
         return {"type": "MathNode", "left": {"type": "SUBJECT", "line": line}, "operator": "==", "right": right, "line": line}
